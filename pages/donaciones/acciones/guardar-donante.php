@@ -288,6 +288,11 @@ try {
 
     $conn->commit();
 
+    // Si hoy es cumpleaños del donante guardado, enviar tarjeta automática
+    try {
+        procesarCumpleanosAutomaticos($conn);
+    } catch (Throwable $e) {}
+
     header("Location: ../donantes.php?status=saved");
     exit();
 

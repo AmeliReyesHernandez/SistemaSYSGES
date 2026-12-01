@@ -177,6 +177,12 @@ if ($idMensaje) {
     $resultado = enviarCorreoInstitucional($email, $nombre, $asunto, $mensajeEnvio, $tipoDetectado, $idDonante, $rutaAdjunto, $nombreAdjuntoEnvio, $adjuntosExtra);
 
     if ($resultado['success']) {
+        if ($tipoDetectado === 'Cumpleaños' && $idDonante) {
+            try {
+                $stmtCumple = $conn->prepare("UPDATE donantes SET UltimoCumpleEnviado = CURRENT_DATE() WHERE ID_Donante = :id");
+                $stmtCumple->execute([':id' => $idDonante]);
+            } catch (PDOException $e) {}
+        }
         header("Location: $returnUrl?status=sent");
         exit();
     } else {

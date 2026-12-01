@@ -23,6 +23,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['logout'])) {
     header("Location: ../sign-in/index.php");
     exit();
 }
+
+// Procesar felicitaciones automáticas de cumpleaños al entrar al inicio general
+try {
+    require_once __DIR__ . '/../db/config.php';
+    require_once __DIR__ . '/donaciones/acciones/servicio-correo.php';
+    if (isset($conn) && $conn) {
+        procesarCumpleanosAutomaticos($conn);
+    }
+} catch (Throwable $e) {
+    // No bloquear el inicio si falla el envío SMTP
+}
 ?>
 
 <!doctype html>

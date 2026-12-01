@@ -825,7 +825,7 @@ try {
             // Datos de contacto
             document.getElementById('fd_email').innerText = d.Email || 'Sin correo registrado';
             document.getElementById('fd_telefono').innerText = d.Telefono || 'Sin teléfono';
-            document.getElementById('fd_cumple').innerText = d.FechaNacimiento ? new Date(d.FechaNacimiento).toLocaleDateString('es-MX') : 'Sin fecha';
+            document.getElementById('fd_cumple').innerText = d.FechaNacimiento ? new Date(d.FechaNacimiento + 'T00:00:00').toLocaleDateString('es-MX') : 'Sin fecha';
             document.getElementById('fd_ocupacion').innerText = d.Ocupacion || 'No especificada';
             document.getElementById('fd_domicilio').innerText = [d.Domicilio, d.Ciudad, d.Estado].filter(Boolean).join(', ') || 'No registrado';
 

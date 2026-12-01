@@ -44,30 +44,32 @@ try {
     ");
     $donantesRecientes = $stmtDonantesRecientes->fetchAll(PDO::FETCH_ASSOC);
 
-    // Cumpleaños de hoy
+    // Cumpleaños de hoy (todos los que cumplan hoy)
     $stmtCumpleHoy = $conn->query("
-        SELECT ID_Donante, Nombre, CONCAT(Nombre, ' ', ApellidoPaterno, ' ', COALESCE(ApellidoMaterno, '')) AS NombreCompleto, Email
+        SELECT ID_Donante, Nombre, CONCAT(Nombre, ' ', ApellidoPaterno, ' ', COALESCE(ApellidoMaterno, '')) AS NombreCompleto, Email, UltimoCumpleEnviado
         FROM donantes
         WHERE FechaNacimiento IS NOT NULL 
           AND DATE_FORMAT(FechaNacimiento, '%m-%d') = DATE_FORMAT(CURDATE(), '%m-%d')
-        LIMIT 1
+        ORDER BY Nombre ASC
     ");
-    $cumpleHoy = $stmtCumpleHoy->fetch(PDO::FETCH_ASSOC);
+    $cumplesHoy = $stmtCumpleHoy ? $stmtCumpleHoy->fetchAll(PDO::FETCH_ASSOC) : [];
 
-    // Próximos cumpleaños (próximos 15 días)
-    $stmtProximos = $conn->query("
-        SELECT ID_Donante, Nombre, CONCAT(Nombre, ' ', ApellidoPaterno, ' ', COALESCE(ApellidoMaterno, '')) AS NombreCompleto, Email, FechaNacimiento,
+    // Cumpleaños del mes actual (todos los del mes, con estado de envío)
+    $stmtCumplesMes = $conn->query("
+        SELECT ID_Donante, Nombre,
+               CONCAT(Nombre, ' ', ApellidoPaterno, ' ', COALESCE(ApellidoMaterno, '')) AS NombreCompleto,
+               Email, FechaNacimiento, UltimoCumpleEnviado,
+               DAY(FechaNacimiento) AS DiaCumple,
                DATEDIFF(
                  DATE_ADD(FechaNacimiento, INTERVAL (YEAR(CURDATE()) - YEAR(FechaNacimiento) + IF(DATE_FORMAT(CURDATE(), '%m%d') > DATE_FORMAT(FechaNacimiento, '%m%d'), 1, 0)) YEAR),
                  CURDATE()
                ) AS DiasRestantes
         FROM donantes
         WHERE FechaNacimiento IS NOT NULL
-        HAVING DiasRestantes > 0 AND DiasRestantes <= 15
-        ORDER BY DiasRestantes ASC
-        LIMIT 5
+          AND MONTH(FechaNacimiento) = MONTH(CURDATE())
+        ORDER BY DAY(FechaNacimiento) ASC, Nombre ASC
     ");
-    $proximosCumples = $stmtProximos ? $stmtProximos->fetchAll(PDO::FETCH_ASSOC) : [];
+    $cumplesMes = $stmtCumplesMes ? $stmtCumplesMes->fetchAll(PDO::FETCH_ASSOC) : [];
 
     // Lista completa de donantes para el selector dinámico del modal
     $stmtTodosDonantes = $conn->query("
@@ -86,8 +88,8 @@ try {
     $promedioDonacion = 0;
     $donacionesRecientes = [];
     $donantesRecientes = [];
-    $cumpleHoy = null;
-    $proximosCumples = [];
+    $cumplesHoy = [];
+    $cumplesMes = [];
     $todosDonantes = [];
 }
 ?>
@@ -306,6 +308,8 @@ try {
       }
       .btn-plantilla:hover { border-color: #721896; color: #721896; }
       .btn-plantilla.active { background: #721896; color: #fff; border-color: #721896; }
+      #tab-cumples-proximos, #tab-cumples-anteriores { color: #5b1378; }
+      #tab-cumples-proximos.active, #tab-cumples-anteriores.active { background-color: #721896; color: #fff; }
       .ac-item {
         padding: .55rem 1rem;
         cursor: pointer;
@@ -577,21 +581,32 @@ try {
             <div class="card-body p-3">
               
               <!-- Alerta de cumpleaños de hoy -->
-              <?php if (!empty($cumpleHoy)): ?>
-                <div class="alert alert-warning d-flex align-items-center justify-content-between p-3 mb-3 border-0 shadow-sm" style="border-radius:10px; background:#fff8e6;">
-                  <div class="d-flex align-items-center gap-3">
-                    <div class="d-flex align-items-center justify-content-center bg-danger-subtle text-danger rounded-circle" style="width: 44px; height: 44px; min-width: 44px;">
-                      <i class="bi bi-gift-fill text-danger" style="font-size: 1.4rem; line-height: 1; display: flex; align-items: center; justify-content: center;"></i>
+              <?php $anioHoyTop = (int)date('Y'); ?>
+              <?php if (!empty($cumplesHoy)): ?>
+                <?php foreach ($cumplesHoy as $cumpleHoy): ?>
+                  <?php $felicitadoHoy = !empty($cumpleHoy['UltimoCumpleEnviado']) && ((int)date('Y', strtotime($cumpleHoy['UltimoCumpleEnviado'])) === $anioHoyTop); ?>
+                  <div class="alert alert-warning d-flex align-items-center justify-content-between p-3 mb-2 border-0 shadow-sm" style="border-radius:10px; background:#fff8e6;">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="d-flex align-items-center justify-content-center bg-danger-subtle text-danger rounded-circle" style="width: 44px; height: 44px; min-width: 44px;">
+                        <i class="bi bi-gift-fill text-danger" style="font-size: 1.4rem; line-height: 1; display: flex; align-items: center; justify-content: center;"></i>
+                      </div>
+                      <div>
+                        <strong class="d-block text-dark">¡Hoy es cumpleaños de <?= htmlspecialchars($cumpleHoy['NombreCompleto']) ?>!</strong>
+                        <small class="text-muted"><?= htmlspecialchars($cumpleHoy['Email'] ?: 'Donante solidario(a)') ?></small>
+                      </div>
                     </div>
-                    <div>
-                      <strong class="d-block text-dark">¡Hoy es cumpleaños de <?= htmlspecialchars($cumpleHoy['NombreCompleto']) ?>!</strong>
-                      <small class="text-muted"><?= htmlspecialchars($cumpleHoy['Email'] ?: 'Donante solidario(a)') ?></small>
-                    </div>
+                    <?php if ($felicitadoHoy): ?>
+                      <span class="badge bg-danger text-white fw-semibold px-3 py-2 flex-shrink-0 d-inline-flex flex-column align-items-center justify-content-center" style="border-radius: .375rem; font-size: .875rem; line-height: 1.35;">
+                        <i class="bi bi-gift-fill mb-1"></i>
+                        <span>Felicitad@</span>
+                      </span>
+                    <?php else: ?>
+                      <button class="btn btn-sm btn-danger fw-semibold px-3 flex-shrink-0" onclick="enviarTarjetaCumple('<?= htmlspecialchars(addslashes($cumpleHoy['Nombre'])) ?>', '<?= htmlspecialchars(addslashes($cumpleHoy['Email'])) ?>', <?= $cumpleHoy['ID_Donante'] ?>)">
+                        <i class="bi bi-gift-fill me-1"></i> Felicitar
+                      </button>
+                    <?php endif; ?>
                   </div>
-                  <button class="btn btn-sm btn-danger fw-semibold px-3" onclick="enviarTarjetaCumple('<?= htmlspecialchars(addslashes($cumpleHoy['Nombre'])) ?>', '<?= htmlspecialchars(addslashes($cumpleHoy['Email'])) ?>', <?= $cumpleHoy['ID_Donante'] ?>)">
-                    <i class="bi bi-gift-fill me-1"></i> Felicitar
-                  </button>
-                </div>
+                <?php endforeach; ?>
               <?php else: ?>
                 <div class="alert alert-light border d-flex align-items-center gap-3 p-3 mb-3" style="border-radius:10px;">
                   <div class="d-flex align-items-center justify-content-center bg-light text-secondary rounded-circle" style="width: 40px; height: 40px; min-width: 40px;">
@@ -603,26 +618,140 @@ try {
                 </div>
               <?php endif; ?>
 
-              <!-- Lista de próximos cumpleaños -->
-              <h6 class="text-muted small fw-bold text-uppercase mt-3 mb-2">Próximos en los siguientes 15 días</h6>
-              <div class="list-group list-group-flush">
-                <?php if (empty($proximosCumples)): ?>
-                  <div class="text-muted small py-2 text-center">No hay cumpleaños en los próximos 15 días.</div>
-                <?php else: ?>
-                  <?php foreach ($proximosCumples as $pc): ?>
-                    <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
-                      <div>
-                        <span class="fw-semibold text-dark"><?= htmlspecialchars($pc['NombreCompleto']) ?></span><br>
-                        <small class="text-muted">
-                          Cumple el <?= date('d/m', strtotime($pc['FechaNacimiento'])) ?> (en <?= $pc['DiasRestantes'] ?> <?= $pc['DiasRestantes'] == 1 ? 'día' : 'días' ?>)
-                        </small>
-                      </div>
-                      <button class="btn btn-sm btn-outline-purple" onclick="enviarTarjetaCumple('<?= htmlspecialchars(addslashes($pc['Nombre'])) ?>', '<?= htmlspecialchars(addslashes($pc['Email'])) ?>', <?= $pc['ID_Donante'] ?>)">
-                        <i class="bi bi-envelope-paper-heart-fill me-1"></i> Tarjeta
-                      </button>
-                    </div>
-                  <?php endforeach; ?>
+              <?php
+                $mesesEs = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+                $mesActualNombre = $mesesEs[(int)date('n')] ?? date('F');
+                $diaHoy = (int)date('j');
+                $anioHoy = (int)date('Y');
+
+                $cumplesProximosMes = [];
+                $cumplesAnterioresMes = [];
+                $pendientesMes = 0;
+
+                foreach ($cumplesMes as $cm) {
+                    $diaC = (int)$cm['DiaCumple'];
+                    $yaEnviadoAnio = !empty($cm['UltimoCumpleEnviado']) && ((int)date('Y', strtotime($cm['UltimoCumpleEnviado'])) === $anioHoy);
+                    if ($diaC < $diaHoy) {
+                        $cumplesAnterioresMes[] = $cm;
+                        if (!$yaEnviadoAnio) {
+                            $pendientesMes++;
+                        }
+                    } else {
+                        $cumplesProximosMes[] = $cm;
+                    }
+                }
+              ?>
+              <!-- Menú de cumpleaños del mes: Próximos / Anteriores -->
+              <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
+                <h6 class="text-muted small fw-bold text-uppercase mb-0">Cumpleaños de <?= $mesActualNombre ?></h6>
+                <?php if ($pendientesMes > 0): ?>
+                  <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                    <i class="bi bi-exclamation-circle me-1"></i><?= $pendientesMes ?> <?= $pendientesMes === 1 ? 'pendiente' : 'pendientes' ?>
+                  </span>
                 <?php endif; ?>
+              </div>
+
+              <ul class="nav nav-pills nav-fill p-1 rounded-3 mb-2" style="background:#f3f0f7; font-size:.8rem;" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link active py-1 px-2 fw-semibold" id="tab-cumples-proximos" data-bs-toggle="pill" data-bs-target="#pane-cumples-proximos" type="button" role="tab" style="border-radius:.4rem;">
+                    <i class="bi bi-calendar-event me-1"></i>Próximos (<?= count($cumplesProximosMes) ?>)
+                  </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link py-1 px-2 fw-semibold" id="tab-cumples-anteriores" data-bs-toggle="pill" data-bs-target="#pane-cumples-anteriores" type="button" role="tab" style="border-radius:.4rem;">
+                    <i class="bi bi-clock-history me-1"></i>Anteriores (<?= count($cumplesAnterioresMes) ?>)
+                    <?php if ($pendientesMes > 0): ?>
+                      <span class="badge bg-warning text-dark ms-1" style="font-size:.65rem;"><?= $pendientesMes ?></span>
+                    <?php endif; ?>
+                  </button>
+                </li>
+              </ul>
+
+              <div class="tab-content">
+                <!-- Pestaña 1: Hoy y Próximos del mes -->
+                <div class="tab-pane fade show active" id="pane-cumples-proximos" role="tabpanel">
+                  <div class="list-group list-group-flush" style="max-height: 240px; overflow-y: auto;">
+                    <?php if (empty($cumplesProximosMes)): ?>
+                      <div class="text-muted small py-3 text-center">No hay cumpleaños próximos en <?= $mesActualNombre ?>.</div>
+                    <?php else: ?>
+                      <?php foreach ($cumplesProximosMes as $cm): ?>
+                        <?php
+                          $diaC = (int)$cm['DiaCumple'];
+                          $yaEnviadoAnio = !empty($cm['UltimoCumpleEnviado']) && ((int)date('Y', strtotime($cm['UltimoCumpleEnviado'])) === $anioHoy);
+                          $esHoy = ($diaC === $diaHoy);
+                        ?>
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-1 py-2">
+                          <div class="me-2">
+                            <span class="fw-semibold text-dark"><?= htmlspecialchars($cm['NombreCompleto']) ?></span>
+                            <?php if ($yaEnviadoAnio): ?>
+                              <span class="badge bg-success-subtle text-success ms-1" style="font-size:.68rem;"><i class="bi bi-check-circle-fill me-1"></i>Enviado</span>
+                            <?php elseif ($esHoy): ?>
+                              <span class="badge bg-danger-subtle text-danger ms-1" style="font-size:.68rem;">¡Hoy!</span>
+                            <?php endif; ?>
+                            <br>
+                            <small class="text-muted">
+                              <?php if ($esHoy): ?>
+                                Cumple hoy (<?= date('d/m', strtotime($cm['FechaNacimiento'])) ?>)
+                              <?php else: ?>
+                                Cumple el <?= date('d/m', strtotime($cm['FechaNacimiento'])) ?> (en <?= $cm['DiasRestantes'] ?> <?= $cm['DiasRestantes'] == 1 ? 'día' : 'días' ?>)
+                              <?php endif; ?>
+                            </small>
+                          </div>
+                          <?php if ($yaEnviadoAnio): ?>
+                            <a href="tarjeta-cumpleanos.php?id=<?= $cm['ID_Donante'] ?>" target="_blank" class="btn btn-sm btn-outline-purple flex-shrink-0" title="Ver tarjeta PDF enviada">
+                              <i class="bi bi-envelope-paper-heart-fill me-1"></i>Ver Tarjeta
+                            </a>
+                          <?php else: ?>
+                            <button class="btn btn-sm btn-outline-purple flex-shrink-0"
+                                    onclick="enviarTarjetaCumple('<?= htmlspecialchars(addslashes($cm['Nombre'])) ?>', '<?= htmlspecialchars(addslashes($cm['Email'])) ?>', <?= $cm['ID_Donante'] ?>)">
+                              <i class="bi bi-envelope-paper-heart-fill me-1"></i>Tarjeta
+                            </button>
+                          <?php endif; ?>
+                        </div>
+                      <?php endforeach; ?>
+                    <?php endif; ?>
+                  </div>
+                </div>
+
+                <!-- Pestaña 2: Anteriores del mes -->
+                <div class="tab-pane fade" id="pane-cumples-anteriores" role="tabpanel">
+                  <div class="list-group list-group-flush" style="max-height: 240px; overflow-y: auto;">
+                    <?php if (empty($cumplesAnterioresMes)): ?>
+                      <div class="text-muted small py-3 text-center">No hay cumpleaños anteriores en <?= $mesActualNombre ?>.</div>
+                    <?php else: ?>
+                      <?php foreach ($cumplesAnterioresMes as $cm): ?>
+                        <?php
+                          $yaEnviadoAnio = !empty($cm['UltimoCumpleEnviado']) && ((int)date('Y', strtotime($cm['UltimoCumpleEnviado'])) === $anioHoy);
+                        ?>
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-1 py-2 <?= !$yaEnviadoAnio ? 'bg-warning-subtle bg-opacity-25 rounded' : '' ?>">
+                          <div class="me-2">
+                            <span class="fw-semibold text-dark"><?= htmlspecialchars($cm['NombreCompleto']) ?></span>
+                            <?php if ($yaEnviadoAnio): ?>
+                              <span class="badge bg-success-subtle text-success ms-1" style="font-size:.68rem;"><i class="bi bi-check-circle-fill me-1"></i>Enviado</span>
+                            <?php else: ?>
+                              <span class="badge bg-warning text-dark ms-1" style="font-size:.68rem;">Pendiente</span>
+                            <?php endif; ?>
+                            <br>
+                            <small class="text-muted">
+                              Cumplió el <?= date('d/m', strtotime($cm['FechaNacimiento'])) ?>
+                              <?= !$yaEnviadoAnio ? '— Sin enviar aún' : '' ?>
+                            </small>
+                          </div>
+                          <?php if ($yaEnviadoAnio): ?>
+                            <a href="tarjeta-cumpleanos.php?id=<?= $cm['ID_Donante'] ?>" target="_blank" class="btn btn-sm btn-outline-purple flex-shrink-0" title="Ver tarjeta PDF enviada">
+                              <i class="bi bi-envelope-paper-heart-fill me-1"></i>Ver Tarjeta
+                            </a>
+                          <?php else: ?>
+                            <button class="btn btn-sm btn-warning fw-semibold flex-shrink-0"
+                                    onclick="enviarTarjetaCumple('<?= htmlspecialchars(addslashes($cm['Nombre'])) ?>', '<?= htmlspecialchars(addslashes($cm['Email'])) ?>', <?= $cm['ID_Donante'] ?>)">
+                              <i class="bi bi-envelope-paper-heart-fill me-1"></i>Enviar ahora
+                            </button>
+                          <?php endif; ?>
+                        </div>
+                      <?php endforeach; ?>
+                    <?php endif; ?>
+                  </div>
+                </div>
               </div>
 
             </div>
