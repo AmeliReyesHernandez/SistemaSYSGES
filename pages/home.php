@@ -497,6 +497,66 @@ try {
 
 
         </div>
+
+        <?php
+        $anioActual = (int)date('Y');
+        $aniosDisponibles = [$anioActual];
+        try {
+            require_once __DIR__ . '/../db/config.php';
+            if (!isset($conn) || !$conn) {
+                $conn = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password);
+                $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            }
+            $stAnios = $conn->query("SELECT DISTINCT YEAR(FechaDonacion) AS Anio FROM donativos WHERE FechaDonacion IS NOT NULL ORDER BY Anio DESC");
+            if ($stAnios) {
+                foreach ($stAnios->fetchAll(PDO::FETCH_COLUMN) as $a) {
+                    $aInt = (int)$a;
+                    if ($aInt > 2000 && !in_array($aInt, $aniosDisponibles, true)) {
+                        $aniosDisponibles[] = $aInt;
+                    }
+                }
+            }
+            rsort($aniosDisponibles);
+        } catch (PDOException $e) {}
+        ?>
+
+        <div class="d-flex flex-column flex-md-row align-items-center justify-content-between mt-4 mb-3 gap-2">
+            <h1 class="mb-0" style="font-family: Arial, sans-serif; font-weight: 100;">DONACIONES Y DONANTES</h1>
+            <div class="d-flex align-items-center gap-2">
+                <label for="filtroAnioDonacionesHome" class="form-label mb-0 fw-semibold small text-muted">Año:</label>
+                <select id="filtroAnioDonacionesHome" class="form-select form-select-sm" style="width: auto; min-width: 95px;" onchange="actualizarGraficasDonaciones(this.value)">
+                    <?php foreach ($aniosDisponibles as $anioOpt): ?>
+                        <option value="<?= $anioOpt ?>" <?= $anioOpt === $anioActual ? 'selected' : '' ?>><?= $anioOpt ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        Donativos Recaudados — <span id="lblAnioDonativos"><?= $anioActual ?></span> (12 meses)
+                    </div>
+                    <div class="card-body">
+                        <div style="position:relative; height:320px;">
+                            <canvas id="chartDonativosHome"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        Top 5 Donantes (Mayor Aportación — <span id="lblAnioTop"><?= $anioActual ?></span>)
+                    </div>
+                    <div class="card-body">
+                        <div style="position:relative; height:320px;">
+                            <canvas id="chartDonantesHome"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
 
@@ -1044,6 +1104,177 @@ borderColor: [
                 colors.push(color);
             }
             return colors;
+        }
+
+        <?php
+        $homeDonLabels = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        $homeDonMontos = array_fill(0, 12, 0.0);
+        $homeDonCants  = array_fill(0, 12, 0);
+        $homeTopLabels = [];
+        $homeTopMontos = [];
+        $homeTopCants  = [];
+        try {
+            require_once __DIR__ . '/../db/config.php';
+            if (!isset($conn) || !$conn) {
+                $conn = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password);
+                $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            }
+            $stDonHome = $conn->prepare("
+                SELECT MONTH(FechaDonacion) AS MesNum,
+                       COALESCE(SUM(MontoDonacion), 0) AS TotalMonto,
+                       COUNT(*) AS Cantidad
+                FROM donativos
+                WHERE YEAR(FechaDonacion) = :anio
+                GROUP BY MONTH(FechaDonacion)
+            ");
+            $stDonHome->execute([':anio' => $anioActual]);
+            foreach ($stDonHome->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $idx = (int)$r['MesNum'] - 1;
+                if ($idx >= 0 && $idx < 12) {
+                    $homeDonMontos[$idx] = round((float)$r['TotalMonto'], 2);
+                    $homeDonCants[$idx]  = (int)$r['Cantidad'];
+                }
+            }
+
+            $stTopHome = $conn->prepare("
+                SELECT CONCAT(dn.Nombre, ' ', dn.ApellidoPaterno) AS Donante,
+                       COALESCE(SUM(d.MontoDonacion), 0) AS TotalAportado,
+                       COUNT(d.ID_Donativo) AS NumDonativos
+                FROM donantes dn
+                INNER JOIN donativos d ON dn.ID_Donante = d.ID_Donante
+                WHERE YEAR(d.FechaDonacion) = :anio
+                GROUP BY dn.ID_Donante, dn.Nombre, dn.ApellidoPaterno
+                ORDER BY TotalAportado DESC, NumDonativos DESC, MAX(d.FechaDonacion) DESC
+                LIMIT 5
+            ");
+            $stTopHome->execute([':anio' => $anioActual]);
+            foreach ($stTopHome->fetchAll(PDO::FETCH_ASSOC) as $tr) {
+                $homeTopLabels[] = trim($tr['Donante']);
+                $homeTopMontos[] = round((float)$tr['TotalAportado'], 2);
+                $homeTopCants[]  = (int)$tr['NumDonativos'];
+            }
+        } catch (PDOException $e) {}
+        ?>
+
+        let homeDonCantsArr = <?= json_encode($homeDonCants) ?>;
+        let homeTopCantsArr = <?= json_encode($homeTopCants) ?>;
+        let chartDonHomeInst = null;
+        let chartTopHomeInst = null;
+
+        // Gráfica: Donativos Recaudados por Año (12 meses)
+        const ctxDonHome = document.getElementById('chartDonativosHome');
+        if (ctxDonHome) {
+            chartDonHomeInst = new Chart(ctxDonHome.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: <?= json_encode($homeDonLabels, JSON_UNESCAPED_UNICODE) ?>,
+                    datasets: [{
+                        label: 'Monto recaudado ($ MXN)',
+                        data: <?= json_encode($homeDonMontos) ?>,
+                        backgroundColor: 'rgba(114, 24, 150, 0.78)',
+                        borderColor: '#721896',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => {
+                                    const val = Number(ctx.parsed.y || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                                    const n = homeDonCantsArr[ctx.dataIndex] || 0;
+                                    return ` $${val} MXN (${n} ${n === 1 ? 'donativo' : 'donativos'})`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { callback: v => '$' + Number(v).toLocaleString('es-MX') }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Gráfica: Top 5 Donantes por Año (siempre muestra máximo 5)
+        const ctxTopHome = document.getElementById('chartDonantesHome');
+        if (ctxTopHome) {
+            const topLabels = <?= json_encode($homeTopLabels, JSON_UNESCAPED_UNICODE) ?>;
+            const topMontos = <?= json_encode($homeTopMontos) ?>;
+            chartTopHomeInst = new Chart(ctxTopHome.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: topLabels.length ? topLabels : ['Sin registros en este año'],
+                    datasets: [{
+                        label: 'Total aportado ($ MXN)',
+                        data: topMontos.length ? topMontos : [0],
+                        backgroundColor: [
+                            'rgba(114, 24, 150, 0.85)',
+                            'rgba(155, 44, 204, 0.78)',
+                            'rgba(54, 162, 235, 0.75)',
+                            'rgba(75, 192, 192, 0.75)',
+                            'rgba(153, 102, 255, 0.75)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => {
+                                    const val = Number(ctx.parsed.x || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                                    const n = homeTopCantsArr[ctx.dataIndex] || 0;
+                                    return ` $${val} MXN (${n} ${n === 1 ? 'aportación' : 'aportaciones'})`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { callback: v => '$' + Number(v).toLocaleString('es-MX') }
+                        }
+                    }
+                }
+            });
+        }
+
+        function actualizarGraficasDonaciones(anio) {
+            const lblDon = document.getElementById('lblAnioDonativos');
+            const lblTop = document.getElementById('lblAnioTop');
+            if (lblDon) lblDon.textContent = anio;
+            if (lblTop) lblTop.textContent = anio;
+
+            fetch('donaciones/ajax/graficas_home.php?anio=' + encodeURIComponent(anio))
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.success) return;
+                    if (chartDonHomeInst) {
+                        homeDonCantsArr = data.donativosCants || [];
+                        chartDonHomeInst.data.labels = data.donativosLabels;
+                        chartDonHomeInst.data.datasets[0].data = data.donativosMontos;
+                        chartDonHomeInst.update();
+                    }
+                    if (chartTopHomeInst) {
+                        homeTopCantsArr = data.topCants || [];
+                        chartTopHomeInst.data.labels = (data.topLabels && data.topLabels.length) ? data.topLabels : ['Sin registros en este año'];
+                        chartTopHomeInst.data.datasets[0].data = (data.topMontos && data.topMontos.length) ? data.topMontos : [0];
+                        chartTopHomeInst.update();
+                    }
+                })
+                .catch(() => {});
         }
     </script>
 
