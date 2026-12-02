@@ -331,6 +331,73 @@ try {
       }
       .ac-name  { font-weight: 600; font-size: .85rem; color: #111827; }
       .ac-email { font-size: .75rem; color: #6b7280; }
+
+      /* ── Buscador principal con consultas guardadas ── */
+      .search-hub-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: .5rem;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 6px rgba(0,0,0,.04);
+      }
+      .chip-consulta {
+        background: #f8f5fc;
+        border: 1px solid #e2d4f0;
+        color: #5b1378;
+        border-radius: 999px;
+        padding: 3px 12px;
+        font-size: .76rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .15s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .chip-consulta:hover, .chip-consulta.active {
+        background: #721896;
+        border-color: #721896;
+        color: #fff;
+      }
+      #dropdownHistorialBusquedas {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #fff;
+        border: 1px solid #d8b4fe;
+        border-radius: .5rem;
+        box-shadow: 0 10px 28px rgba(114, 24, 150, .14);
+        z-index: 1040;
+        max-height: 290px;
+        overflow-y: auto;
+        margin-top: 4px;
+      }
+      .hist-item {
+        padding: .5rem .9rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #f3f4f6;
+        font-size: .84rem;
+      }
+      .hist-item:hover { background: #f8f0ff; }
+      .hist-section-title {
+        padding: .4rem .9rem;
+        font-size: .69rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        color: #721896;
+        background: #faf5ff;
+        border-bottom: 1px solid #f0e8f7;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
     </style>
   </head>
   <body>
@@ -477,6 +544,75 @@ try {
           <a class="nav-link" href="historial-cambios.php"><i class="bi bi-clock-history me-1"></i> Historial de Cambios</a>
         </li>
       </ul>
+
+      <!-- Buscador Principal con Consultas Creadas e Historial Guardado -->
+      <div class="search-hub-card">
+        <div class="row g-2 align-items-center">
+          <div class="col-12 col-md-4">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-light fw-semibold" style="color:#721896;"><i class="bi bi-funnel-fill me-1"></i>Consulta</span>
+              <select class="form-select" id="selectConsultaVista" onchange="ejecutarConsultaVista(this.value)">
+                <option value="">Selecciona una consulta...</option>
+                <optgroup label="Consultas creadas">
+                  <option value="todos">Todos los contactos</option>
+                  <option value="recientes">Contactos recientes</option>
+                  <option value="cumples_mes">Cumpleaños de este mes</option>
+                  <option value="activos">Donantes activos</option>
+                  <option value="inactivos">Donantes inactivos</option>
+                  <option value="con_rfc">Con datos fiscales (RFC)</option>
+                  <option value="donativos_recientes">Donativos recientes</option>
+                </optgroup>
+                <optgroup label="Búsquedas recientes" id="grpConsultasGuardadas"></optgroup>
+              </select>
+            </div>
+          </div>
+          <div class="col-12 col-md-8">
+            <div class="position-relative" id="wrapBuscadorPrincipal">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white"><i class="bi bi-search" style="color:#721896;"></i></span>
+                <input type="text" class="form-control" id="inputBuscadorPrincipal"
+                       placeholder="Buscar donante, correo, teléfono, RFC, ciudad o donativo"
+                       onfocus="mostrarHistorialBusquedas()"
+                       oninput="manejarInputBuscadorPrincipal(this.value)"
+                       onkeydown="if(event.key==='Enter'){event.preventDefault();buscarPrincipalAhora(true);}"
+                       autocomplete="off">
+                <button class="btn btn-purple fw-semibold px-3" type="button" onclick="buscarPrincipalAhora(true)">
+                  Buscar
+                </button>
+                <button class="btn btn-outline-secondary d-none" type="button" id="btnLimpiarBuscadorPrincipal" onclick="limpiarConsultaPrincipal()" title="Limpiar búsqueda">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </div>
+              <div id="dropdownHistorialBusquedas"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Panel de Resultados de la Consulta / Búsqueda -->
+      <div class="card-sf d-none mb-4" id="panelResultadosConsulta">
+        <div class="card-sf-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <i class="bi bi-table me-2" style="color:#721896;"></i>
+            <span id="tituloResultadosConsulta">Resultados</span>
+            <span class="badge rounded-pill ms-2" style="background:#f3e8ff;color:#721896;" id="badgeTotalResultados">0</span>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="limpiarConsultaPrincipal()">
+              <i class="bi bi-x-lg me-1"></i>Cerrar
+            </button>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive" style="max-height:360px;overflow-y:auto;">
+            <table class="table table-hover align-middle mb-0" style="font-size:.86rem;">
+              <thead class="table-light sticky-top" id="theadResultadosConsulta"></thead>
+              <tbody id="tbodyResultadosConsulta"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
 
       <!-- Tarjetas de Métricas (KPIs) -->
       <div class="row g-3 mb-4">
@@ -1080,7 +1216,294 @@ try {
             confirmButtonColor: '#721896'
           });
         <?php endif; ?>
+
+        cargarConsultasGuardadasUI();
       });
+
+      // ─── BUSCADOR PRINCIPAL CON CONSULTAS CREADAS E HISTORIAL AUTOMÁTICO ──────
+      const LS_KEY_HIST = 'sysges_donaciones_hist_busquedas';
+      const NOMBRES_VISTAS = {
+        todos: 'Todos los contactos',
+        recientes: 'Contactos recientes',
+        cumples_mes: 'Cumpleaños de este mes',
+        activos: 'Donantes activos',
+        inactivos: 'Donantes inactivos',
+        con_rfc: 'Con datos fiscales (RFC)',
+        donativos_recientes: 'Donativos recientes'
+      };
+      let timerBuscadorPrincipal = null;
+      let timerAutoGuardarHist = null;
+      let vistaActualPrincipal = '';
+
+      function escHtmlIdx(s) {
+        return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+
+      function getHistorialBusquedas() {
+        try { return JSON.parse(localStorage.getItem(LS_KEY_HIST) || '[]'); } catch(e) { return []; }
+      }
+      function guardarEnHistorialBusquedas(q, vista) {
+        const texto = (q || '').trim();
+        if (!texto && !vista) return;
+        let hist = getHistorialBusquedas();
+        hist = hist.filter(h => !(h.q === texto && h.vista === vista));
+        hist.unshift({ q: texto, vista: vista || 'todos', ts: Date.now() });
+        localStorage.setItem(LS_KEY_HIST, JSON.stringify(hist.slice(0, 10)));
+        cargarConsultasGuardadasUI();
+      }
+      function eliminarItemHistorial(idx, e) {
+        if (e) e.stopPropagation();
+        const hist = getHistorialBusquedas();
+        hist.splice(idx, 1);
+        localStorage.setItem(LS_KEY_HIST, JSON.stringify(hist));
+        cargarConsultasGuardadasUI();
+        mostrarHistorialBusquedas();
+      }
+      function limpiarHistorialBusquedas(e) {
+        if (e) e.stopPropagation();
+        localStorage.removeItem(LS_KEY_HIST);
+        cargarConsultasGuardadasUI();
+        mostrarHistorialBusquedas();
+      }
+
+      function cargarConsultasGuardadasUI() {
+        const hist = getHistorialBusquedas();
+        const grp = document.getElementById('grpConsultasGuardadas');
+        if (grp) {
+          grp.innerHTML = hist.map((h, i) => {
+            const label = h.q
+              ? `${NOMBRES_VISTAS[h.vista] || 'Todos'}: ${h.q}`
+              : (NOMBRES_VISTAS[h.vista] || 'Consulta');
+            return `<option value="hist:${i}">${escHtmlIdx(label)}</option>`;
+          }).join('');
+        }
+      }
+
+      function mostrarHistorialBusquedas() {
+        const dd = document.getElementById('dropdownHistorialBusquedas');
+        if (!dd) return;
+        const hist = getHistorialBusquedas();
+        let html = '';
+
+        if (hist.length) {
+          html += `<div class="hist-section-title">
+            <span><i class="bi bi-clock-history me-1"></i>Búsquedas recientes (guardadas automáticamente)</span>
+            <button type="button" class="btn btn-sm p-0 text-decoration-none border-0" style="font-size:.68rem;color:#721896;" onclick="limpiarHistorialBusquedas(event)">Borrar historial</button>
+          </div>`;
+          html += hist.map((h, i) => `
+            <div class="hist-item" onclick="aplicarItemHistorial(${i})">
+              <div>
+                <i class="bi bi-search me-2 text-muted"></i>
+                <span>${escHtmlIdx(h.q || NOMBRES_VISTAS[h.vista] || 'Consulta')}</span>
+                ${h.q ? `<small class="badge bg-light text-secondary border ms-1">${escHtmlIdx(NOMBRES_VISTAS[h.vista] || 'Todos')}</small>` : ''}
+              </div>
+              <button type="button" class="btn btn-sm p-0 text-muted border-0" onclick="eliminarItemHistorial(${i}, event)" title="Quitar"><i class="bi bi-x-lg"></i></button>
+            </div>
+          `).join('');
+        } else {
+          html = `<div class="p-3 text-center text-muted small">Escribe para buscar o selecciona una consulta. Todo lo que busques se guarda aquí automáticamente.</div>`;
+        }
+
+        dd.innerHTML = html;
+        dd.style.display = 'block';
+      }
+
+      function ocultarHistorialBusquedas() {
+        const dd = document.getElementById('dropdownHistorialBusquedas');
+        if (dd) dd.style.display = 'none';
+      }
+
+      function aplicarItemHistorial(idx) {
+        const hist = getHistorialBusquedas();
+        const h = hist[idx];
+        if (!h) return;
+        vistaActualPrincipal = h.vista || 'todos';
+        document.getElementById('inputBuscadorPrincipal').value = h.q || '';
+        const sel = document.getElementById('selectConsultaVista');
+        if (sel && NOMBRES_VISTAS[vistaActualPrincipal]) sel.value = vistaActualPrincipal;
+        ocultarHistorialBusquedas();
+        buscarPrincipalAhora(false);
+      }
+
+      document.addEventListener('click', e => {
+        if (!document.getElementById('wrapBuscadorPrincipal')?.contains(e.target)) {
+          ocultarHistorialBusquedas();
+        }
+      });
+
+      function seleccionarChipConsulta(vista) {
+        vistaActualPrincipal = vista;
+        const sel = document.getElementById('selectConsultaVista');
+        if (sel) sel.value = vista;
+        buscarPrincipalAhora(true);
+      }
+
+      function ejecutarConsultaVista(val) {
+        if (!val) { limpiarConsultaPrincipal(); return; }
+        if (val.startsWith('hist:')) {
+          aplicarItemHistorial(parseInt(val.split(':')[1], 10));
+          return;
+        }
+        seleccionarChipConsulta(val);
+      }
+
+      function manejarInputBuscadorPrincipal(val) {
+        clearTimeout(timerBuscadorPrincipal);
+        clearTimeout(timerAutoGuardarHist);
+        const limpio = (val || '').trim();
+        document.getElementById('btnLimpiarBuscadorPrincipal')?.classList.toggle('d-none', !limpio && !vistaActualPrincipal);
+        if (limpio.length === 0 && !vistaActualPrincipal) {
+          document.getElementById('panelResultadosConsulta')?.classList.add('d-none');
+          return;
+        }
+        timerBuscadorPrincipal = setTimeout(() => {
+          if (!vistaActualPrincipal) vistaActualPrincipal = 'todos';
+          buscarPrincipalAhora(false);
+        }, 280);
+        if (limpio.length >= 2) {
+          timerAutoGuardarHist = setTimeout(() => {
+            guardarEnHistorialBusquedas(limpio, vistaActualPrincipal || 'todos');
+          }, 900);
+        }
+      }
+
+      function limpiarConsultaPrincipal() {
+        clearTimeout(timerBuscadorPrincipal);
+        clearTimeout(timerAutoGuardarHist);
+        vistaActualPrincipal = '';
+        document.getElementById('inputBuscadorPrincipal').value = '';
+        const sel = document.getElementById('selectConsultaVista');
+        if (sel) sel.value = '';
+        document.getElementById('panelResultadosConsulta')?.classList.add('d-none');
+        document.getElementById('btnLimpiarBuscadorPrincipal')?.classList.add('d-none');
+        ocultarHistorialBusquedas();
+      }
+
+      function buscarPrincipalAhora(guardarEnHist) {
+        clearTimeout(timerAutoGuardarHist);
+        const q = (document.getElementById('inputBuscadorPrincipal')?.value || '').trim();
+        const vista = vistaActualPrincipal || 'todos';
+        vistaActualPrincipal = vista;
+        ocultarHistorialBusquedas();
+
+        document.getElementById('btnLimpiarBuscadorPrincipal')?.classList.remove('d-none');
+
+        if (guardarEnHist) {
+          guardarEnHistorialBusquedas(q, vista);
+        }
+
+        const tituloBase = NOMBRES_VISTAS[vista] || 'Resultados';
+        document.getElementById('tituloResultadosConsulta').textContent = q ? `${tituloBase} — "${q}"` : tituloBase;
+
+        fetch(`ajax/consulta_principal.php?vista=${encodeURIComponent(vista)}&q=${encodeURIComponent(q)}`)
+          .then(r => r.json())
+          .then(data => {
+            if (!data.success) return;
+            renderizarResultadosConsulta(data);
+          })
+          .catch(() => {});
+      }
+
+      function renderizarResultadosConsulta(data) {
+        const panel = document.getElementById('panelResultadosConsulta');
+        const thead = document.getElementById('theadResultadosConsulta');
+        const tbody = document.getElementById('tbodyResultadosConsulta');
+        const badge = document.getElementById('badgeTotalResultados');
+        panel.classList.remove('d-none');
+        badge.textContent = `${data.total} ${data.total === 1 ? 'resultado' : 'resultados'}`;
+
+        if (!data.registros || !data.registros.length) {
+          thead.innerHTML = '';
+          tbody.innerHTML = '<tr><td class="text-center py-4 text-muted"><i class="bi bi-inbox fs-3 d-block mb-1"></i>No se encontraron registros para esta consulta.</td></tr>';
+          return;
+        }
+
+        if (data.tipo === 'donativos') {
+          thead.innerHTML = `
+            <tr>
+              <th>Folio</th>
+              <th>Donante</th>
+              <th>Aportación</th>
+              <th>Método</th>
+              <th>Fecha</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          `;
+          tbody.innerHTML = data.registros.map(r => {
+            const montoHtml = Number(r.MontoDonacion) > 0
+              ? `<span class="fw-bold text-success">$${Number(r.MontoDonacion).toLocaleString('es-MX',{minimumFractionDigits:2})} MXN</span>`
+              : `<span class="badge bg-info-subtle text-info border">${escHtmlIdx(r.DescripcionEspecie || 'En Especie')}</span>`;
+            const fecha = r.FechaDonacion ? new Date(r.FechaDonacion.replace(/-/g,'/')).toLocaleDateString('es-MX') : '-';
+            return `
+              <tr>
+                <td class="text-muted fw-semibold">#${r.ID_Donativo}</td>
+                <td class="fw-semibold text-dark">${escHtmlIdx(r.NombreCompleto)}</td>
+                <td>${montoHtml}</td>
+                <td><span class="badge bg-light text-dark border">${escHtmlIdx(r.TipoDonacion || 'Efectivo')}</span></td>
+                <td class="text-muted small">${fecha}</td>
+                <td class="text-center">
+                  <a href="carta-agradecimiento.php?id=${r.ID_Donativo}" target="_blank" class="btn btn-sm btn-outline-danger py-0 px-2" title="Ver Carta PDF">
+                    <i class="bi bi-file-earmark-pdf-fill"></i>
+                  </a>
+                </td>
+              </tr>
+            `;
+          }).join('');
+          return;
+        }
+
+        thead.innerHTML = `
+          <tr>
+            <th>ID</th>
+            <th>Donante</th>
+            <th>Contacto</th>
+            <th>RFC / Ciudad</th>
+            <th class="text-center">Estado</th>
+            <th class="text-end">Total Donado</th>
+            <th class="text-center">Acciones</th>
+          </tr>
+        `;
+        tbody.innerHTML = data.registros.map(d => {
+          const estBadge = d.Estatus === 'Inactivo'
+            ? '<span class="badge bg-secondary-subtle text-secondary">Inactivo</span>'
+            : '<span class="badge bg-success-subtle text-success">Activo</span>';
+          const nomEsc = escHtmlIdx(d.NombreCompleto).replace(/'/g, "\\'");
+          const emEsc  = escHtmlIdx(d.Email || '').replace(/'/g, "\\'");
+          const cumStr = d.FechaNacimiento ? `<small class="text-danger d-block"><i class="bi bi-gift me-1"></i>${d.FechaNacimiento.split('-').reverse().slice(0,2).join('/')}</small>` : '';
+          return `
+            <tr>
+              <td class="text-muted fw-semibold" style="font-size:.78rem;">#${d.ID_Donante}</td>
+              <td>
+                <strong class="text-dark">${escHtmlIdx(d.NombreCompleto)}</strong>
+                ${cumStr}
+              </td>
+              <td>
+                <div class="small">${escHtmlIdx(d.Email || 'Sin correo')}</div>
+                ${d.Telefono ? `<small class="text-muted">${escHtmlIdx(d.Telefono)}</small>` : ''}
+              </td>
+              <td>
+                ${d.RFC ? `<span class="badge bg-light text-dark border font-monospace">${escHtmlIdx(d.RFC)}</span><br>` : ''}
+                <small class="text-muted">${escHtmlIdx([d.Ciudad, d.Estado].filter(Boolean).join(', '))}</small>
+              </td>
+              <td class="text-center">${estBadge}</td>
+              <td class="text-end fw-bold text-success">$${Number(d.TotalDonado || 0).toLocaleString('es-MX',{minimumFractionDigits:2})}</td>
+              <td class="text-center">
+                <div class="btn-group btn-group-sm">
+                  <button type="button" class="btn btn-outline-secondary" title="Enviar correo" onclick="prepararCorreo('${nomEsc}','${emEsc}',${d.ID_Donante})">
+                    <i class="bi bi-envelope"></i>
+                  </button>
+                  <a href="donativo-nuevo.php?id_donante=${d.ID_Donante}" class="btn btn-outline-success" title="Registrar donativo">
+                    <i class="bi bi-cash-coin"></i>
+                  </a>
+                  <a href="donante-editar.php?id=${d.ID_Donante}" class="btn btn-outline-primary" title="Editar donante">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
     </script>
   </body>
 </html>
