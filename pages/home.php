@@ -1172,11 +1172,57 @@ borderColor: [
         let chartDonHomeInst = null;
         let chartTopHomeInst = null;
 
+        // Plugin para mostrar siempre el monto de dinero en cada barra
+        const etiquetasMontosPlugin = {
+            id: 'etiquetasMontos',
+            afterDatasetsDraw(chart) {
+                const { ctx, chartArea } = chart;
+                const isHorizontal = chart.options?.indexAxis === 'y';
+                const meta = chart.getDatasetMeta(0);
+                if (!meta || !meta.data) return;
+
+                ctx.save();
+                ctx.font = 'bold 11px Arial, sans-serif';
+
+                meta.data.forEach((bar, index) => {
+                    const rawVal = Number(chart.data.datasets[0].data[index] || 0);
+                    if (!isHorizontal && rawVal <= 0) return;
+
+                    const texto = '$' + rawVal.toLocaleString('es-MX', {
+                        minimumFractionDigits: rawVal % 1 !== 0 ? 2 : 0,
+                        maximumFractionDigits: 2
+                    });
+
+                    if (isHorizontal) {
+                        const anchoTexto = ctx.measureText(texto).width;
+                        ctx.textBaseline = 'middle';
+                        if (bar.x + anchoTexto + 12 > chartArea.right) {
+                            ctx.textAlign = 'right';
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillText(texto, bar.x - 8, bar.y);
+                        } else {
+                            ctx.textAlign = 'left';
+                            ctx.fillStyle = '#333333';
+                            ctx.fillText(texto, bar.x + 6, bar.y);
+                        }
+                    } else {
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'bottom';
+                        ctx.fillStyle = '#4a1263';
+                        ctx.fillText(texto, bar.x, bar.y - 5);
+                    }
+                });
+
+                ctx.restore();
+            }
+        };
+
         // Gráfica: Donativos Recaudados por Año (12 meses)
         const ctxDonHome = document.getElementById('chartDonativosHome');
         if (ctxDonHome) {
             chartDonHomeInst = new Chart(ctxDonHome.getContext('2d'), {
                 type: 'bar',
+                plugins: [etiquetasMontosPlugin],
                 data: {
                     labels: <?= json_encode($homeDonLabels, JSON_UNESCAPED_UNICODE) ?>,
                     datasets: [{
@@ -1191,6 +1237,7 @@ borderColor: [
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    layout: { padding: { top: 24 } },
                     plugins: {
                         legend: { display: false },
                         tooltip: {
@@ -1220,6 +1267,7 @@ borderColor: [
             const topMontos = <?= json_encode($homeTopMontos) ?>;
             chartTopHomeInst = new Chart(ctxTopHome.getContext('2d'), {
                 type: 'bar',
+                plugins: [etiquetasMontosPlugin],
                 data: {
                     labels: topLabels.length ? topLabels : ['Sin registros en este año'],
                     datasets: [{
@@ -1240,6 +1288,7 @@ borderColor: [
                     indexAxis: 'y',
                     responsive: true,
                     maintainAspectRatio: false,
+                    layout: { padding: { right: 68 } },
                     plugins: {
                         legend: { display: false },
                         tooltip: {
