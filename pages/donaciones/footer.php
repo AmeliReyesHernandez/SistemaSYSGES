@@ -97,7 +97,7 @@ echo $html;
     });
 
     // Filtrado alfanumérico para RFC
-    const camposRfc = document.querySelectorAll('#rfc, #fact_rfc');
+    const camposRfc = document.querySelectorAll('#rfc, #fact_rfc, #rfc_personal');
     camposRfc.forEach(inp => {
       inp.addEventListener('input', () => {
         const limpio = inp.value.toUpperCase().replace(/[^A-Z0-9Ñ&]/g, '');

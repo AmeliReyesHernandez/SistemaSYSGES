@@ -227,14 +227,19 @@ try {
                       </div>
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                       <label for="ciudad" class="form-label fw-semibold">Ciudad / Municipio</label>
                       <input type="text" class="form-control" id="ciudad" name="ciudad" value="<?= htmlspecialchars($donante['Ciudad'] ?? '') ?>" placeholder="Ej. Oaxaca de Juárez" maxlength="35" autocomplete="off">
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                       <label for="estado" class="form-label fw-semibold">Estado</label>
                       <input type="text" class="form-control" id="estado" name="estado" value="<?= htmlspecialchars($donante['Estado'] ?? 'Oaxaca') ?>" placeholder="Ej. Oaxaca" maxlength="25" autocomplete="off">
+                    </div>
+
+                    <div class="col-md-4">
+                      <label for="rfc_personal" class="form-label fw-semibold">RFC</label>
+                      <input type="text" class="form-control text-uppercase" id="rfc_personal" name="rfc_personal" value="<?= htmlspecialchars($donante['RFC'] ?? '') ?>" placeholder="Ej. PEPJ800101XYZ" maxlength="13" autocomplete="off">
                     </div>
                   </div>
                 </div>
@@ -373,6 +378,7 @@ try {
         const am = document.getElementById('apellido_materno')?.value.trim() || '';
         const email = document.getElementById('email')?.value.trim() || '';
         const dom = document.getElementById('domicilio')?.value.trim() || '';
+        const rfcPer = (document.getElementById('rfc_personal')?.value.trim() || '').toUpperCase();
         
         let cpMatch = dom.match(/\b\d{5}\b/);
         const razonSocial = [nom, ap, am].filter(Boolean).join(' ');
@@ -380,12 +386,15 @@ try {
         const inputRazon = document.getElementById('razon_social_fiscal');
         const inputEmailFisc = document.getElementById('email_fiscal');
         const inputCP = document.getElementById('codigo_postal_fiscal');
+        const inputRfcFisc = document.getElementById('rfc');
         const selectTipoPersona = document.getElementById('tipo_persona_fiscal');
         
         if (selectTipoPersona) {
-          selectTipoPersona.value = 'Fisica';
-          cambiarTipoPersonaFiscal('Fisica');
+          const tipoDet = (rfcPer.length === 12) ? 'Moral' : 'Fisica';
+          selectTipoPersona.value = tipoDet;
+          cambiarTipoPersonaFiscal(tipoDet);
         }
+        if (inputRfcFisc && rfcPer) inputRfcFisc.value = rfcPer;
         if (inputRazon && razonSocial) inputRazon.value = razonSocial;
         if (inputEmailFisc && email) inputEmailFisc.value = email;
         if (inputCP && cpMatch) inputCP.value = cpMatch[0];

@@ -20,7 +20,11 @@ $ocupacion = trim($_POST["ocupacion"] ?? '');
 $domicilio = trim($_POST["domicilio"] ?? '');
 $ciudad = trim($_POST["ciudad"] ?? '');
 $estado = trim($_POST["estado"] ?? '');
+$rfcPersonal = strtoupper(trim($_POST["rfc_personal"] ?? ''));
 $rfc = strtoupper(trim($_POST["rfc"] ?? ''));
+if ($rfc === '' && $rfcPersonal !== '') {
+    $rfc = $rfcPersonal;
+}
 $tipoPersonaFiscal = trim($_POST["tipo_persona_fiscal"] ?? 'Fisica');
 if ($tipoPersonaFiscal !== 'Moral') {
     $tipoPersonaFiscal = 'Fisica';
@@ -47,23 +51,18 @@ if ($nombre === '' || $apellidoPaterno === '' || $email === '') {
     exit();
 }
 
-// Validación de la aportación inicial si es un nuevo registro
+// Aportación inicial opcional para nuevos donantes
+$tieneAportacionInicial = false;
 if (!$idDonante) {
-    if ($tipoDonacion === '') {
-        header("Location: ../donante-nuevo.php?status=error&msg=" . urlencode("Por favor selecciona el método o tipo de la aportación inicial."));
-        exit();
-    }
     if ($esEspecie) {
         $montoDonacion = 0;
-        if ($descripcionEspecie === '') {
-            header("Location: ../donante-nuevo.php?status=error&msg=" . urlencode("Por favor ingresa la descripción de los bienes o especie donados."));
-            exit();
+        if ($descripcionEspecie !== '') {
+            $tieneAportacionInicial = true;
         }
     } else {
         $descripcionEspecie = null;
-        if ($montoDonacion <= 0) {
-            header("Location: ../donante-nuevo.php?status=error&msg=" . urlencode("Por favor ingresa un monto válido mayor a $0.00 para la aportación inicial."));
-            exit();
+        if ($montoDonacion > 0 && $tipoDonacion !== '') {
+            $tieneAportacionInicial = true;
         }
     }
 }
@@ -178,40 +177,6 @@ try {
     } else {
         $nuevoId = (int)$conn->lastInsertId();
 
-        // Registrar aportación inicial en la tabla donativos
-        $requiereRecibo = (!empty($rfc) || !empty($razonSocialFiscal)) ? 1 : 0;
-        $emailFinalFiscal = !empty($emailFiscal) ? $emailFiscal : $email;
-        $montoFinal = $esEspecie ? 0 : $montoDonacion;
-        $descFinal = $esEspecie ? $descripcionEspecie : null;
-
-        $stmtDonativo = $conn->prepare("
-            INSERT INTO donativos (
-                ID_Donante, MontoDonacion, TipoDonacion, DescripcionEspecie, FechaDonacion,
-                RequiereRecibo, FacturacionDiferente, TipoPersonaFiscal, RFC_Fiscal, RazonSocial_Fiscal,
-                CP_Fiscal, Regimen_Fiscal, UsoCFDI_Fiscal, Email_Fiscal
-            )
-            VALUES (
-                :donante, :monto, :tipo, :descripcion, NOW(),
-                :requiere_recibo, 0, :tipo_persona_fiscal, :rfc_fiscal, :razon_social_fiscal,
-                :cp_fiscal, :regimen_fiscal, :uso_cfdi_fiscal, :email_fiscal
-            )
-        ");
-        $stmtDonativo->bindParam(':donante', $nuevoId, PDO::PARAM_INT);
-        $stmtDonativo->bindParam(':monto', $montoFinal);
-        $stmtDonativo->bindParam(':tipo', $tipoDonacion);
-        $stmtDonativo->bindParam(':descripcion', $descFinal);
-        $stmtDonativo->bindParam(':requiere_recibo', $requiereRecibo, PDO::PARAM_INT);
-        $stmtDonativo->bindParam(':tipo_persona_fiscal', $tipoPersonaFiscal);
-        $stmtDonativo->bindParam(':rfc_fiscal', $rfc);
-        $stmtDonativo->bindParam(':razon_social_fiscal', $razonSocialFiscal);
-        $stmtDonativo->bindParam(':cp_fiscal', $codigoPostalFiscal);
-        $stmtDonativo->bindParam(':regimen_fiscal', $regimenFiscal);
-        $stmtDonativo->bindParam(':uso_cfdi_fiscal', $usoCFDI);
-        $stmtDonativo->bindParam(':email_fiscal', $emailFinalFiscal);
-        $stmtDonativo->execute();
-
-        $nuevoIdDonativo = (int)$conn->lastInsertId();
-
         // Auditoría de registro de donante
         registrarCambioAuditoria(
             $conn, 
@@ -224,65 +189,101 @@ try {
             "Registro inicial de donante: Correo: $email, RFC: $rfc, Estatus: $estatus"
         );
 
-        // Auditoría de registro de donativo inicial
-        $montoTxt = $esEspecie ? "En Especie: $descripcionEspecie" : '$' . number_format((float)$montoDonacion, 2) . " MXN ($tipoDonacion)";
-        $reciboTxt = $requiereRecibo ? " | Recibo Deducible: Sí (RFC: $rfc)" : " | Recibo Deducible: No";
-        registrarCambioAuditoria(
-            $conn,
-            'Donativo',
-            $nuevoIdDonativo,
-            'Registro',
-            'Aportación Recibida',
-            '',
-            $montoTxt,
-            "Aportación inicial registrada al dar de alta al Donante #$nuevoId{$reciboTxt}"
-        );
+        if ($tieneAportacionInicial) {
+            // Registrar aportación inicial en la tabla donativos
+            $requiereRecibo = (!empty($rfc) || !empty($razonSocialFiscal)) ? 1 : 0;
+            $emailFinalFiscal = !empty($emailFiscal) ? $emailFiscal : $email;
+            $montoFinal = $esEspecie ? 0 : $montoDonacion;
+            $descFinal = $esEspecie ? $descripcionEspecie : null;
 
-        // Envío de correo automático de agradecimiento institucional
-        if (!empty($email)) {
-            $saludoNombre = !empty($nombre) ? $nombre : $nombreComp;
-            $asunto = "¡Gracias por sumarte a transformar vidas en Oaxaca! - GESMujer";
+            $stmtDonativo = $conn->prepare("
+                INSERT INTO donativos (
+                    ID_Donante, MontoDonacion, TipoDonacion, DescripcionEspecie, FechaDonacion,
+                    RequiereRecibo, FacturacionDiferente, TipoPersonaFiscal, RFC_Fiscal, RazonSocial_Fiscal,
+                    CP_Fiscal, Regimen_Fiscal, UsoCFDI_Fiscal, Email_Fiscal
+                )
+                VALUES (
+                    :donante, :monto, :tipo, :descripcion, NOW(),
+                    :requiere_recibo, 0, :tipo_persona_fiscal, :rfc_fiscal, :razon_social_fiscal,
+                    :cp_fiscal, :regimen_fiscal, :uso_cfdi_fiscal, :email_fiscal
+                )
+            ");
+            $stmtDonativo->bindParam(':donante', $nuevoId, PDO::PARAM_INT);
+            $stmtDonativo->bindParam(':monto', $montoFinal);
+            $stmtDonativo->bindParam(':tipo', $tipoDonacion);
+            $stmtDonativo->bindParam(':descripcion', $descFinal);
+            $stmtDonativo->bindParam(':requiere_recibo', $requiereRecibo, PDO::PARAM_INT);
+            $stmtDonativo->bindParam(':tipo_persona_fiscal', $tipoPersonaFiscal);
+            $stmtDonativo->bindParam(':rfc_fiscal', $rfc);
+            $stmtDonativo->bindParam(':razon_social_fiscal', $razonSocialFiscal);
+            $stmtDonativo->bindParam(':cp_fiscal', $codigoPostalFiscal);
+            $stmtDonativo->bindParam(':regimen_fiscal', $regimenFiscal);
+            $stmtDonativo->bindParam(':uso_cfdi_fiscal', $usoCFDI);
+            $stmtDonativo->bindParam(':email_fiscal', $emailFinalFiscal);
+            $stmtDonativo->execute();
 
-            $meses = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-            $dia = date('j');
-            $mes = $meses[(int)date('n')];
-            $ano = date('Y');
-            $fechaCarta = "Oaxaca de Juárez, Oaxaca a {$dia} de {$mes} de {$ano}";
+            $nuevoIdDonativo = (int)$conn->lastInsertId();
 
-            if ($esEspecie) {
-                $descEsp = trim($descripcionEspecie) ?: 'alimentos e insumos';
-                $detalleDonativo = " (En Especie: {$descEsp})";
-            } else {
-                $montoFormateado = number_format($montoDonacion, 2);
-                $tipoMetodo = $tipoDonacion ?: 'Efectivo';
-                $detalleDonativo = " de \${$montoFormateado} MXN ({$tipoMetodo})";
-            }
-
-            require_once __DIR__ . '/carta-agradecimiento-pdf.php';
-            $pdfBinario = generarCartaAgradecimientoPDF([
-                'saludoNombre'    => $saludoNombre,
-                'fechaCarta'      => $fechaCarta,
-                'detalleDonativo' => $detalleDonativo
-            ], 'S');
-            $nombrePdf = 'Carta_Agradecimiento_' . preg_replace('/[^A-Za-z0-9_-]/', '', $saludoNombre) . '.pdf';
-
-            $mensaje = "Estimado(a) {$saludoNombre}:\n\n"
-                     . "Te compartimos adjunta tu carta de agradecimiento, como muestra de nuestro reconocimiento y gratitud por tu valiosa donación y por contribuir a nuestra labor.\n\n"
-                     . "Recibe nuestro más sincero agradecimiento.\n\n"
-                     . "Atentamente,\n"
-                     . "Grupo de Estudios sobre la Mujer Rosario Castellanos (GESMujer)";
-
-            enviarCorreoInstitucional(
-                $email,
-                $nombreComp ?: $saludoNombre,
-                $asunto,
-                $mensaje,
-                'Agradecimiento',
-                $nuevoId,
-                null,
-                $nombrePdf,
-                [['contenido' => $pdfBinario, 'nombre' => $nombrePdf]]
+            // Auditoría de registro de donativo inicial
+            $montoTxt = $esEspecie ? "En Especie: $descripcionEspecie" : '$' . number_format((float)$montoDonacion, 2) . " MXN ($tipoDonacion)";
+            $reciboTxt = $requiereRecibo ? " | Recibo Deducible: Sí (RFC: $rfc)" : " | Recibo Deducible: No";
+            registrarCambioAuditoria(
+                $conn,
+                'Donativo',
+                $nuevoIdDonativo,
+                'Registro',
+                'Aportación Recibida',
+                '',
+                $montoTxt,
+                "Aportación inicial registrada al dar de alta al Donante #$nuevoId{$reciboTxt}"
             );
+
+            // Envío de correo automático de agradecimiento institucional
+            if (!empty($email)) {
+                $saludoNombre = !empty($nombre) ? $nombre : $nombreComp;
+                $asunto = "¡Gracias por sumarte a transformar vidas en Oaxaca! - GESMujer";
+
+                $meses = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+                $dia = date('j');
+                $mes = $meses[(int)date('n')];
+                $ano = date('Y');
+                $fechaCarta = "Oaxaca de Juárez, Oaxaca a {$dia} de {$mes} de {$ano}";
+
+                if ($esEspecie) {
+                    $descEsp = trim($descripcionEspecie) ?: 'alimentos e insumos';
+                    $detalleDonativo = " (En Especie: {$descEsp})";
+                } else {
+                    $montoFormateado = number_format($montoDonacion, 2);
+                    $tipoMetodo = $tipoDonacion ?: 'Efectivo';
+                    $detalleDonativo = " de \${$montoFormateado} MXN ({$tipoMetodo})";
+                }
+
+                require_once __DIR__ . '/carta-agradecimiento-pdf.php';
+                $pdfBinario = generarCartaAgradecimientoPDF([
+                    'saludoNombre'    => $saludoNombre,
+                    'fechaCarta'      => $fechaCarta,
+                    'detalleDonativo' => $detalleDonativo
+                ], 'S');
+                $nombrePdf = 'Carta_Agradecimiento_' . preg_replace('/[^A-Za-z0-9_-]/', '', $saludoNombre) . '.pdf';
+
+                $mensaje = "Estimado(a) {$saludoNombre}:\n\n"
+                         . "Te compartimos adjunta tu carta de agradecimiento, como muestra de nuestro reconocimiento y gratitud por tu valiosa donación y por contribuir a nuestra labor.\n\n"
+                         . "Recibe nuestro más sincero agradecimiento.\n\n"
+                         . "Atentamente,\n"
+                         . "Grupo de Estudios sobre la Mujer Rosario Castellanos (GESMujer)";
+
+                enviarCorreoInstitucional(
+                    $email,
+                    $nombreComp ?: $saludoNombre,
+                    $asunto,
+                    $mensaje,
+                    'Agradecimiento',
+                    $nuevoId,
+                    null,
+                    $nombrePdf,
+                    [['contenido' => $pdfBinario, 'nombre' => $nombrePdf]]
+                );
+            }
         }
     }
 

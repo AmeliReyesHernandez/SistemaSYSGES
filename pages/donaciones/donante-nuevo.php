@@ -266,14 +266,19 @@ $statusAlerta   = trim($_GET['status'] ?? '');
                       </div>
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                       <label for="ciudad" class="form-label fw-semibold">Ciudad / Municipio</label>
                       <input type="text" class="form-control" id="ciudad" name="ciudad" placeholder="Ej. Oaxaca de Juárez" value="<?= $valCiudad ?>" maxlength="35" autocomplete="off">
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                       <label for="estado" class="form-label fw-semibold">Estado</label>
                       <input type="text" class="form-control" id="estado" name="estado" placeholder="Ej. Oaxaca" value="Oaxaca" maxlength="25" autocomplete="off">
+                    </div>
+
+                    <div class="col-md-4">
+                      <label for="rfc_personal" class="form-label fw-semibold">RFC</label>
+                      <input type="text" class="form-control text-uppercase" id="rfc_personal" name="rfc_personal" placeholder="Ej. PEPJ800101XYZ" value="<?= $valRfc ?>" maxlength="13" autocomplete="off">
                     </div>
                   </div>
                 </div>
@@ -285,9 +290,9 @@ $statusAlerta   = trim($_GET['status'] ?? '');
                   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
                     <div>
                       <h6 class="fw-bold text-uppercase text-purple mb-0" style="color:#721896; font-size: 0.85rem; letter-spacing: 0.5px;">
-                        <i class="bi bi-cash-coin me-1"></i> Aportación Inicial del Donante
+                        <i class="bi bi-cash-coin me-1"></i> Aportación Inicial del Donante <span class="text-muted fw-normal text-lowercase" style="font-size:0.75rem;">(opcional)</span>
                       </h6>
-                      <small class="text-muted">Registra el primer donativo recibido al dar de alta al donante en el padrón.</small>
+                      <small class="text-muted">Si el donante realiza una aportación al darse de alta, regístrala aquí.</small>
                     </div>
                     <div>
                     
@@ -298,8 +303,8 @@ $statusAlerta   = trim($_GET['status'] ?? '');
                     <div class="row g-3">
                       <!-- Método / Tipo de Donativo -->
                       <div class="col-md-6">
-                        <label for="tipo_donacion" class="form-label fw-semibold">Método / Tipo de Donativo <span class="text-danger">*</span></label>
-                        <select class="form-select" id="tipo_donacion" name="tipo_donacion" onchange="toggleTipoDonativo()" required>
+                        <label for="tipo_donacion" class="form-label fw-semibold">Método / Tipo de Donativo</label>
+                        <select class="form-select" id="tipo_donacion" name="tipo_donacion" onchange="toggleTipoDonativo()">
                           <option value="">Seleccione una opción...</option>
                           <option value="Transferencia Bancaria">Transferencia Bancaria (SPEI)</option>
                           <option value="Efectivo" selected>Efectivo</option>
@@ -312,16 +317,14 @@ $statusAlerta   = trim($_GET['status'] ?? '');
                           <option value="Bienes / Mobiliario">Bienes / Mobiliario / Equipo</option>
                           <option value="Otro">Otro</option>
                         </select>
-                        <div class="invalid-feedback">Selecciona el método o tipo de donativo.</div>
                       </div>
 
                       <!-- Monto Monetario (MXN) -->
                       <div class="col-md-6" id="container_monto">
-                        <label for="monto_donacion" class="form-label fw-semibold">Monto de la Aportación (MXN) <span class="text-danger">*</span></label>
+                        <label for="monto_donacion" class="form-label fw-semibold">Monto de la Aportación (MXN)</label>
                         <div class="input-group">
                           <span class="input-group-text fw-bold">$</span>
-                          <input type="number" step="0.01" min="1" class="form-control" id="monto_donacion" name="monto_donacion" placeholder="0.00" required>
-                          <div class="invalid-feedback">Ingresa un monto válido mayor a $0.00.</div>
+                          <input type="number" step="0.01" min="0" class="form-control" id="monto_donacion" name="monto_donacion" placeholder="0.00 (opcional)">
                         </div>
                       </div>
 
@@ -465,6 +468,7 @@ $statusAlerta   = trim($_GET['status'] ?? '');
         const am = document.getElementById('apellido_materno')?.value.trim() || '';
         const email = document.getElementById('email')?.value.trim() || '';
         const dom = document.getElementById('domicilio')?.value.trim() || '';
+        const rfcPer = (document.getElementById('rfc_personal')?.value.trim() || '').toUpperCase();
         
         let cpMatch = dom.match(/\b\d{5}\b/);
         const razonSocial = [nom, ap, am].filter(Boolean).join(' ');
@@ -472,12 +476,15 @@ $statusAlerta   = trim($_GET['status'] ?? '');
         const inputRazon = document.getElementById('razon_social_fiscal');
         const inputEmailFisc = document.getElementById('email_fiscal');
         const inputCP = document.getElementById('codigo_postal_fiscal');
+        const inputRfcFisc = document.getElementById('rfc');
         const selectTipoPersona = document.getElementById('tipo_persona_fiscal');
         
         if (selectTipoPersona) {
-          selectTipoPersona.value = 'Fisica';
-          cambiarTipoPersonaFiscal('Fisica');
+          const tipoDet = (rfcPer.length === 12) ? 'Moral' : 'Fisica';
+          selectTipoPersona.value = tipoDet;
+          cambiarTipoPersonaFiscal(tipoDet);
         }
+        if (inputRfcFisc && rfcPer) inputRfcFisc.value = rfcPer;
         if (inputRazon && razonSocial) inputRazon.value = razonSocial;
         if (inputEmailFisc && email) inputEmailFisc.value = email;
         if (inputCP && cpMatch) inputCP.value = cpMatch[0];
@@ -657,7 +664,7 @@ $statusAlerta   = trim($_GET['status'] ?? '');
           if (containerMonto) containerMonto.classList.remove('d-none');
           if (containerEspecie) containerEspecie.classList.add('d-none');
           if (inputMonto) {
-            inputMonto.setAttribute('required', 'required');
+            inputMonto.removeAttribute('required');
           }
           if (textareaEspecie) {
             textareaEspecie.removeAttribute('required');
