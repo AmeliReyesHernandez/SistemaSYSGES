@@ -427,7 +427,7 @@ try {
             <a href="donativo-nuevo.php" class="btn btn-purple btn-sm px-3 py-2 fw-semibold shadow-sm">
               <i class="bi bi-cash-stack me-1"></i> Registrar Donativo
             </a>
-            <button class="btn btn-outline-secondary btn-sm px-3 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalEnviarCorreo">
+            <button class="btn btn-outline-secondary btn-sm px-3 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalEnviarCorreo" onclick="limpiarDestinatarios();cerrarSelectorDonantes();selPlantilla('personalizado');document.getElementById('correo_nombre').value='';document.getElementById('correo_email').value='';document.getElementById('correo_id_donante').value='';">
               <i class="bi bi-envelope-paper-heart me-1"></i> Redactar Correo
             </button>
           </div>
@@ -837,107 +837,10 @@ try {
   </div>
 </div>
 
-    <!-- Modal: Redactar / Enviar Correo -->
-    <div class="modal fade" id="modalEnviarCorreo" tabindex="-1" aria-labelledby="modalEnviarCorreoLabel" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow" style="border-radius:.75rem;overflow:hidden;">
-
-          <!-- Cabecera con degradado -->
-          <div class="modal-header text-white" style="background:linear-gradient(135deg,#721896 0%,#9b2ccc 100%);padding:1.1rem 1.5rem;">
-            <div class="d-flex align-items-center gap-2">
-              <div style="width:36px;height:36px;background:rgba(255,255,255,.2);border-radius:.5rem;display:flex;align-items:center;justify-content:center;">
-                <i class="bi bi-envelope-paper-heart fs-5"></i>
-              </div>
-              <div>
-                <h5 class="modal-title mb-0 fw-bold" id="modalEnviarCorreoLabel">Enviar Correo</h5>
-                <small style="opacity:.8;font-size:.75rem;">GESMujer — Comunicación con donantes</small>
-              </div>
-            </div>
-            <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-
-          <form action="acciones/enviar-correo.php" method="POST" enctype="multipart/form-data">
-            <input type="hidden" name="return_url"  value="../index.php">
-            <input type="hidden" name="id_donante"  id="correo_id_donante" value="">
-            <input type="hidden" name="id_mensaje"  id="correo_id_mensaje"  value="">
-
-            <div class="modal-body p-0" style="max-height:68vh;overflow-y:auto;">
-
-              <!-- Sección plantilla -->
-              <div style="background:#f8f0ff;border-bottom:1px solid #e8d5f8;padding:1rem 1.5rem;">
-                <label class="form-label fw-semibold small text-uppercase" style="color:#721896;letter-spacing:.05em;font-size:.7rem;"><i class="bi bi-layout-text-window-reverse me-1"></i> Plantilla de Mensaje</label>
-                <div class="d-flex gap-2 flex-wrap" id="plantilla_btns">
-                  <button type="button" class="btn-plantilla active" data-val="personalizado" onclick="selPlantilla('personalizado')"> Personalizado</button>
-                  <button type="button" class="btn-plantilla" data-val="agradecimiento" onclick="selPlantilla('agradecimiento')"> Agradecimiento</button>
-                  <button type="button" class="btn-plantilla" data-val="cumpleanos" onclick="selPlantilla('cumpleanos')"> Cumpleaños</button>
-                </div>
-                <input type="hidden" id="plantillaSelect" value="personalizado">
-              </div>
-
-              <!-- Cuerpo del formulario -->
-              <div class="p-4">
-
-                <!-- Destinatario -->
-                <div class="mb-3">
-                  <label class="form-label fw-semibold small"><i class="bi bi-person-fill me-1" style="color:#721896;"></i> Destinatario <span class="text-danger">*</span></label>
-                  <div class="row g-2">
-                    <div class="col-md-6">
-                      <div class="position-relative" id="autocomplete_wrapper">
-                        <input type="text" class="form-control" name="nombre" id="correo_nombre"
-                               placeholder="Buscar donante por nombre..."
-                               oninput="acNombreInput(this.value)"
-                               onkeydown="acKeyDown(event)"
-                               autocomplete="off" required
-                               style="padding-right:2.2rem;">
-                        <i class="bi bi-search" style="position:absolute;right:.7rem;top:50%;transform:translateY(-50%);color:#9ca3af;pointer-events:none;"></i>
-                        <div id="ac_dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #d1d5db;border-radius:.5rem;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:9999;max-height:220px;overflow-y:auto;margin-top:3px;"></div>
-                      </div>
-                      <small class="text-muted" style="font-size:.72rem;">Escribe el nombre para buscar o ingresa uno nuevo</small>
-                    </div>
-                    <div class="col-md-6">
-                      <input type="email" class="form-control" name="email" id="correo_email" placeholder="correo@ejemplo.com" required>
-                      <small class="text-muted" style="font-size:.72rem;">Se autocompleta al seleccionar donante</small>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Asunto -->
-                <div class="mb-3">
-                  <label class="form-label fw-semibold small"><i class="bi bi-chat-left-text-fill me-1" style="color:#721896;"></i> Asunto <span class="text-danger">*</span></label>
-                  <input type="text" class="form-control" name="asunto" id="correo_asunto" required>
-                </div>
-
-                <!-- Mensaje -->
-                <div class="mb-3">
-                  <label class="form-label fw-semibold small"><i class="bi bi-file-text-fill me-1" style="color:#721896;"></i> Mensaje <span class="text-danger">*</span></label>
-                  <textarea class="form-control" name="mensaje" id="correo_mensaje" rows="4" required placeholder="Escribe el contenido del mensaje..." style="resize:vertical;min-height:90px;"></textarea>
-                </div>
-
-                <!-- Adjunto -->
-                <div style="background:#f8f9fa;border:1px dashed #d1d5db;border-radius:.5rem;padding:.85rem 1rem;">
-                  <label class="form-label fw-semibold small mb-1"><i class="bi bi-paperclip me-1" style="color:#721896;"></i> Archivo adjunto <span class="text-muted fw-normal">(opcional)</span></label>
-                  <input type="file" name="adjunto" id="correo_adjunto" class="form-control form-control-sm" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.xls,.xlsx">
-                  <div class="form-text" style="font-size:.72rem;">PDF, Word, Imágenes o Excel — máx. 15 MB</div>
-                </div>
-
-              </div>
-            </div>
-
-            <div class="modal-footer justify-content-between flex-wrap gap-2" style="background:#f8f0ff;border-top:1px solid #e8d5f8;">
-              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
-              <div class="d-flex gap-2">
-                <button type="submit" name="accion" value="borrador" class="btn btn-warning btn-sm fw-semibold">
-                  <i class="bi bi-file-earmark-text me-1"></i> Guardar Borrador
-                </button>
-                <button type="submit" name="accion" value="enviar" class="btn btn-sm fw-bold text-white" style="background:linear-gradient(135deg,#721896,#9b2ccc);border:none;">
-                  <i class="bi bi-send-fill me-1"></i> Enviar Correo
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+    <?php
+      $returnUrlCorreo = '../index.php';
+      require_once __DIR__ . '/modal-correo.php';
+    ?>
 
     <!-- Modal: Generar Reporte PDF con Vista Previa al Lado (Agrupado por Categorías) -->
     <div class="modal fade" id="modalReportePDF" tabindex="-1" aria-labelledby="modalReportePDFLabel" aria-hidden="true">
@@ -1036,6 +939,8 @@ try {
     
     <script>
       function prepararCorreo(nombre, email, idDonante) {
+        limpiarDestinatarios();
+        cerrarSelectorDonantes();
         document.getElementById('correo_nombre').value = nombre || '';
         document.getElementById('correo_email').value = email || '';
         const idInput = document.getElementById('correo_id_donante');
@@ -1045,160 +950,14 @@ try {
       }
 
       function enviarTarjetaCumple(nombre, email, idDonante) {
+        limpiarDestinatarios();
+        cerrarSelectorDonantes();
         document.getElementById('correo_nombre').value = nombre || '';
         document.getElementById('correo_email').value = email || '';
         const idInput = document.getElementById('correo_id_donante');
         if (idInput) idInput.value = idDonante || '';
         selPlantilla('cumpleanos');
         new bootstrap.Modal(document.getElementById('modalEnviarCorreo')).show();
-      }
-
-      // ─── AUTOCOMPLETADO DE DONANTE ────────────────────────────────────────────
-      let acTimeout = null;
-      let acFocusIdx = -1;
-
-      function acNombreInput(val) {
-        clearTimeout(acTimeout);
-        const q = (val || '').trim();
-        if (q.length < 1) { acOcultar(); actualizarNombreEnMensaje(); return; }
-        acTimeout = setTimeout(() => acBuscar(q), 180);
-        actualizarNombreEnMensaje();
-      }
-
-      async function acBuscar(q) {
-        try {
-          const data = await (await fetch('ajax/buscar_donante.php?q=' + encodeURIComponent(q))).json();
-          if (!Array.isArray(data)) return;
-          acRenderizar(data);
-        } catch(e) { acOcultar(); }
-      }
-
-      function acRenderizar(donantes) {
-        const dd = document.getElementById('ac_dropdown');
-        if (!donantes.length) { dd.innerHTML = '<div class="ac-item"><span class="text-muted small">Sin resultados</span></div>'; dd.style.display = 'block'; return; }
-        dd.innerHTML = donantes.slice(0,8).map((d,i) => {
-          const initials = ((d.NombreCompleto||'?').split(' ').map(p=>p[0]||'').join('').substring(0,2)).toUpperCase();
-          return `<div class="ac-item" data-idx="${i}" onclick="acSeleccionar('${escJsStr(d.NombreCompleto)}','${escJsStr(d.Email||'')}','${d.ID_Donante}')">
-            <div class="ac-avatar">${initials}</div>
-            <div><div class="ac-name">${escHtmlAc(d.NombreCompleto)}</div><div class="ac-email"><i class="bi bi-envelope me-1"></i>${escHtmlAc(d.Email||'Sin correo')}</div></div>
-          </div>`;
-        }).join('');
-        dd.style.display = 'block';
-        acFocusIdx = -1;
-      }
-
-      function acSeleccionar(nombre, email, id) {
-        document.getElementById('correo_nombre').value     = nombre;
-        document.getElementById('correo_email').value      = email || '';
-        document.getElementById('correo_id_donante').value = id || '';
-        acOcultar();
-        actualizarNombreEnMensaje();
-      }
-
-      function acOcultar() {
-        const dd = document.getElementById('ac_dropdown');
-        if (dd) { dd.style.display = 'none'; dd.innerHTML = ''; }
-      }
-
-      function acKeyDown(e) {
-        const dd = document.getElementById('ac_dropdown');
-        const items = dd.querySelectorAll('.ac-item');
-        if (!items.length || dd.style.display === 'none') return;
-        if (e.key === 'ArrowDown') { e.preventDefault(); acFocusIdx = Math.min(acFocusIdx+1, items.length-1); acHighlight(items); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); acFocusIdx = Math.max(acFocusIdx-1, 0); acHighlight(items); }
-        else if (e.key === 'Enter' && acFocusIdx >= 0) { e.preventDefault(); items[acFocusIdx].click(); }
-        else if (e.key === 'Escape') { acOcultar(); }
-      }
-
-      function acHighlight(items) {
-        items.forEach((el,i) => el.classList.toggle('focused', i === acFocusIdx));
-        if (acFocusIdx >= 0) items[acFocusIdx].scrollIntoView({block:'nearest'});
-      }
-
-      document.addEventListener('click', e => {
-        if (!document.getElementById('autocomplete_wrapper')?.contains(e.target)) acOcultar();
-      });
-
-      function escJsStr(s) { return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
-      function escHtmlAc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
-      // ─── PLANTILLAS ───────────────────────────────────────────────────────────
-      function selPlantilla(val) {
-        document.getElementById('plantillaSelect').value = val;
-        document.querySelectorAll('.btn-plantilla').forEach(b => b.classList.toggle('active', b.dataset.val === val));
-        cambiarPlantilla();
-      }
-
-      function actualizarNombreEnMensaje() {
-        const nom = document.getElementById('correo_nombre').value.trim() || '[Nombre del Donante]';
-        const txt = document.getElementById('correo_mensaje');
-        if (!txt) return;
-
-        const sel = document.getElementById('plantillaSelect').value;
-        if (sel === 'cumpleanos') {
-          if (!txt.value.includes('en el GESMujer no solo celebramos')) {
-            cambiarPlantilla();
-            return;
-          }
-          txt.value = txt.value.replace(/^[^\n,]+, en el GESMujer no solo celebramos/m, `${nom}, en el GESMujer no solo celebramos`);
-          txt.value = txt.value.replace(/\[Nombre del Donante\]/g, nom);
-        } else if (sel === 'agradecimiento') {
-          if (!txt.value.includes('Querido(a)')) {
-            cambiarPlantilla();
-            return;
-          }
-          txt.value = txt.value.replace(/Querido\(a\) [^,\n]+,/g, `Querido(a) ${nom},`);
-          txt.value = txt.value.replace(/\[Nombre del Donante\]/g, nom);
-        } else if (sel === 'recibo' || sel === 'informativo') {
-          if (!txt.value.includes('Estimado(a)')) {
-            cambiarPlantilla();
-            return;
-          }
-          txt.value = txt.value.replace(/Estimado\(a\) [^,\n]+,/g, `Estimado(a) ${nom},`);
-          txt.value = txt.value.replace(/\[Nombre del Donante\]/g, nom);
-        }
-      }
-
-      function cambiarPlantilla() {
-        const sel = document.getElementById('plantillaSelect').value;
-        const txt = document.getElementById('correo_mensaje');
-        const asunto = document.getElementById('correo_asunto');
-        let nom = document.getElementById('correo_nombre').value.trim();
-        if (!nom) nom = '[Nombre del Donante]';
-
-        const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-        const hoy = new Date();
-        const fechaCarta = `Oaxaca de Juárez, Oaxaca a ${hoy.getDate()} de ${meses[hoy.getMonth()]} de ${hoy.getFullYear()}`;
-
-        if (sel === 'agradecimiento') {
-          asunto.value = '¡Gracias por sumarte a transformar vidas en Oaxaca! - GESMujer';
-          txt.value = `${fechaCarta}\n\n` +
-            `Querido(a) ${nom}, ¡gracias por sumarte a transformar vidas en Oaxaca!\n\n` +
-            `A nombre de todas las personas que formamos parte del Grupo de Estudios sobre la Mujer Rosario Castellanos, GESMujer, quiero expresarte nuestro más sincero agradecimiento por tu generoso donativo.\n\n` +
-            `Acciones como la tuya hacen posible que sigamos caminando junto a mujeres, jóvenes y niñas de diversas comunidades indígenas y rurales del estado de Oaxaca. Gracias a tu valioso respaldo, podemos fortalecer nuestras acciones de acompañamiento, formación, defensa de sus derechos e impulso a su autonomía, brindándoles herramientas para construir proyectos de vida con dignidad, justicia y libres de violencia.\n\n` +
-            `En GESMujer estamos convencidas de que la transformación comunitaria se logra uniendo voluntades. Tu contribución no solo representa un apoyo económico indispensable, sino también un mensaje directo de esperanza y solidaridad para quienes más lo necesitan.\n\n` +
-            `Nos comprometemos firmemente a administrar tu aportación con total transparencia y con la dedicación que nos ha caracterizado por más de cuatro décadas de trabajo en favor de las mujeres oaxaqueñas.\n\n` +
-            `Te reiteramos nuestra gratitud y dejamos nuestras puertas abiertas para mantenerte informado sobre el impacto y los logros que tu donativo ayuda a construir día con día.\n\n` +
-            `Con aprecio y respeto,\n\n` +
-            `Grupo de Estudios sobre la Mujer Rosario Castellanos (GESMujer)`;
-        } else if (sel === 'recibo') {
-          asunto.value = 'Envío de Recibo de Donativo - GESMujer Oaxaca';
-          txt.value = `Estimado(a) ${nom},\n\nLe hacemos llegar adjunto a este correo su recibo/comprobante oficial correspondiente a su reciente donativo.\n\nReiteramos nuestra gratitud por su generosidad y confianza en nuestras causas.\n\nAtentamente,\nEquipo GESMujer Oaxaca`;
-        } else if (sel === 'cumpleanos') {
-          asunto.value = 'En GESMujer Te deseamos... ¡Feliz Cumpleaños!';
-          txt.value = `¡Que tengas el mejor de los días!\n\n` +
-            `${nom}, en el GESMujer no solo celebramos tu cumpleaños, ¡También el tiempo de amistad y cariño! Gracias por ser parte de nuestra historia, tu apoyo siempre constante nos llena de alegría la vida. Deseamos con cariño que la sigas pasando... ¡Estupendo! Disfruta tu día en compañía de quienes más quieres, dedícate tiempo y déjate querer mucho.\n\n` +
-            `Recibe los mejores deseos y muchos abrazos con cariño.\n\n` +
-            `¡ Felicidades !\n\n` +
-            `Atentamente.\n` +
-            `Grupo de Estudios Sobre la Mujer "Rosario Castellanos" A.C.`;
-        } else if (sel === 'informativo') {
-          asunto.value = 'Informe de Impacto y Actividades - GESMujer Oaxaca';
-          txt.value = `Estimado(a) ${nom},\n\nLe compartimos nuestro informe mensual de actividades. Gracias a su apoyo hemos logrado avanzar en nuestros programas de empoderamiento y acompañamiento.\n\nQuedamos a su disposición para cualquier duda.`;
-        } else if (sel === 'personalizado') {
-          asunto.value = 'Mensaje de la Familia GESMujer Oaxaca';
-          txt.value = '';
-        }
       }
 
       function cambiarRangoFechasIndex(tipo) {

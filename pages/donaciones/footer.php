@@ -67,44 +67,11 @@ echo $html;
     0%, 80%, 100% { transform: scale(.75); opacity: .3; }
     40% { transform: scale(1.15); opacity: 1; }
   }
-
-  #sysgesDiscreetLoader {
-    position: fixed;
-    bottom: 20px;
-    right: 24px;
-    z-index: 1080;
-    background: rgba(255, 255, 255, .96);
-    border: 1px solid #e6d8f2;
-    border-radius: 999px;
-    padding: 7px 14px;
-    box-shadow: 0 4px 14px rgba(114, 24, 150, .14);
-    display: none;
-    align-items: center;
-    gap: 6px;
-    font-size: .8rem;
-    font-weight: 600;
-    color: #721896;
-    pointer-events: none;
-  }
 </style>
 
-<div id="sysgesDiscreetLoader" aria-live="polite">
-  <span id="sysgesDiscreetLoaderText">Cargando</span>
-  <span class="sysges-dots"><span></span><span></span><span></span></span>
-</div>
-
 <script>
-  window.mostrarCargandoDiscreto = function(texto = 'Cargando') {
-    const el  = document.getElementById('sysgesDiscreetLoader');
-    const txt = document.getElementById('sysgesDiscreetLoaderText');
-    if (txt) txt.textContent = texto.replace(/\.+$/, '');
-    if (el)  el.style.display = 'inline-flex';
-  };
-
-  window.ocultarCargandoDiscreto = function() {
-    const el = document.getElementById('sysgesDiscreetLoader');
-    if (el) el.style.display = 'none';
-  };
+  window.mostrarCargandoDiscreto = function() {};
+  window.ocultarCargandoDiscreto = function() {};
 
   window.htmlTresPuntitos = function(texto = 'Cargando') {
     return `${texto} <span class="sysges-dots"><span></span><span></span><span></span></span>`;

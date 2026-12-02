@@ -102,7 +102,7 @@ function enviarCorreoInstitucional($emailDestino, $nombreDestino, $asunto, $mens
             }
         }
 
-        $isSoloPdf = ($tipoMensaje === 'Agradecimiento' || $tipoMensaje === 'Cumpleaños');
+        $isSoloPdf = ($tipoMensaje === 'Agradecimiento' || $tipoMensaje === 'Cumpleaños' || $tipoMensaje === 'Manual');
 
         // Obtener las imágenes del membrete y de cumpleaños
         $headerImgPath = realpath(__DIR__ . '/../../../assets/img/membrete_header.jpg');

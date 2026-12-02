@@ -3,6 +3,20 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../../../db/config.php';
 
 try {
+    if (isset($_GET['all']) && $_GET['all'] === '1') {
+        $stmtAll = $conn->query("
+            SELECT ID_Donante,
+                   Nombre,
+                   TRIM(CONCAT(Nombre, ' ', ApellidoPaterno, ' ', COALESCE(ApellidoMaterno, ''))) AS NombreCompleto,
+                   Email
+            FROM donantes
+            WHERE Email IS NOT NULL AND TRIM(Email) != ''
+            ORDER BY Nombre ASC, ApellidoPaterno ASC
+        ");
+        echo json_encode($stmtAll ? $stmtAll->fetchAll(PDO::FETCH_ASSOC) : []);
+        exit;
+    }
+
     $q = isset($_GET['q']) ? trim($_GET['q']) : '';
     if ($q === '') {
         echo json_encode([]);
