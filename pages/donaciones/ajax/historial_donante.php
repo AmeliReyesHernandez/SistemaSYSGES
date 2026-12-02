@@ -56,10 +56,45 @@ try {
         $mesesSinDonar = ($intervalo->y * 12) + $intervalo->m;
     }
 
+    // 3. Mensajes / Correos enviados al donante
+    $mensajes = [];
+    try {
+        $stmtMsg = $conn->prepare("
+            SELECT ID_Mensaje, Asunto, Mensaje, ArchivoAdjunto, TipoMensaje, Estado, FechaRegistro
+            FROM donaciones_mensajes
+            WHERE ID_Donante = :id
+            ORDER BY FechaRegistro DESC, ID_Mensaje DESC
+            LIMIT 40
+        ");
+        $stmtMsg->execute([':id' => $idDonante]);
+        $mensajes = $stmtMsg->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {}
+
+    // 4. Actividades (Tareas y Llamadas) del donante
+    // Las tareas solo se muestran al usuario asignado (o al creador si no tiene AsignadoA)
+    $actividades = [];
+    $uidActual = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0;
+    try {
+        $stmtAct = $conn->prepare("
+            SELECT a.ID_Actividad, a.Tipo, a.Asunto, a.Descripcion, a.FechaVencimiento, a.Estado, a.FechaRegistro,
+                   a.AsignadoA, p.Nombre AS AsignadoNombre
+            FROM donaciones_actividades a
+            LEFT JOIN personal p ON a.AsignadoA = p.ID_Personal
+            WHERE a.ID_Donante = :id
+              AND (a.Tipo <> 'Tarea' OR a.AsignadoA = :uid OR (a.AsignadoA IS NULL AND a.ID_Usuario = :uid))
+            ORDER BY a.FechaRegistro DESC, a.ID_Actividad DESC
+            LIMIT 40
+        ");
+        $stmtAct->execute([':id' => $idDonante, ':uid' => $uidActual]);
+        $actividades = $stmtAct->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {}
+
     echo json_encode([
-        'success' => true,
-        'donante' => $donante,
-        'donativos' => $donativos,
+        'success'       => true,
+        'donante'       => $donante,
+        'donativos'     => $donativos,
+        'mensajes'      => $mensajes,
+        'actividades'   => $actividades,
         'mesesSinDonar' => $mesesSinDonar
     ]);
     exit();

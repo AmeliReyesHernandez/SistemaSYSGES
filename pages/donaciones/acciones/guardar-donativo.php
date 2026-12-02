@@ -197,7 +197,7 @@ try {
                      . "Atentamente,\n"
                      . "Grupo de Estudios sobre la Mujer Rosario Castellanos (GESMujer)";
 
-            enviarCorreoInstitucional(
+            enviarCorreo(
                 $email,
                 $nombreCompleto ?: $saludoNombre,
                 $asunto,

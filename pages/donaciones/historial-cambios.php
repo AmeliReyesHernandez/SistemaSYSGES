@@ -170,6 +170,7 @@ function renderDescripcionMovimiento($h) {
     <link href="../../assets/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="../dashboard.css" rel="stylesheet">
+    <link href="sf-views.css" rel="stylesheet">
     
     <style>
       body {
@@ -267,21 +268,22 @@ function renderDescripcionMovimiento($h) {
         padding: 11px 14px;
       }
       .table-sf td {
-        padding: 12px 14px;
+        padding: 11px 14px;
         vertical-align: middle;
-        font-size: 0.95rem;
-        border-bottom: 1px solid #f0f2f5;
+        font-size: 0.86rem;
+        border-bottom: 1px solid #f1f5f9;
       }
       .sf-user-tag {
-        color: #1a1a1a;
+        color: #374151;
         font-weight: 600;
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        font-size: 0.9rem;
-        background: #f1f5f9;
-        padding: 3px 8px;
-        border-radius: 12px;
+        font-size: 0.8rem;
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        padding: 3px 9px;
+        border-radius: 999px;
       }
       .table-sf th, .table-sf td {
         word-break: break-word;
@@ -321,32 +323,9 @@ function renderDescripcionMovimiento($h) {
           <!-- Encabezado Limpio y Profesional -->
           <div class="sf-header shadow-xs">
             <div class="d-flex align-items-center gap-3">
-              <div class= style="">
-                <i class= style="line-height:1;"></i>
-              </div>
               <div>
                 <h1 class="sf-header-title mb-0">Historial de Actividades</h1>
                 <p class="text-muted small mb-0">Registro cronológico de movimientos, aportaciones y comunicaciones realizadas en el módulo de donaciones</p>
-              </div>
-            </div>
-
-            <!-- Fila de métricas clave reales -->
-            <div class="sf-metric-strip d-flex flex-wrap">
-              <div class="sf-metric-item">
-                <div class="sf-metric-label">Total de Movimientos</div>
-                <div class="sf-metric-val"><?= number_format($totalEventos) ?></div>
-              </div>
-              <div class="sf-metric-item">
-                <div class="sf-metric-label">Donantes (Altas / Cambios)</div>
-                <div class="sf-metric-val text-primary"><?= number_format($totalDonantesCambios) ?></div>
-              </div>
-              <div class="sf-metric-item">
-                <div class="sf-metric-label">Donativos Registrados</div>
-                <div class="sf-metric-val text-success"><?= number_format($totalDonativosCambios) ?></div>
-              </div>
-              <div class="sf-metric-item">
-                <div class="sf-metric-label">Correos de Agradecimiento</div>
-                <div class="sf-metric-val" style="color:#721896;"><?= number_format($totalMensajesCambios) ?></div>
               </div>
             </div>
           </div>
@@ -415,10 +394,8 @@ function renderDescripcionMovimiento($h) {
           <div class="card-sf">
             <div class="card-sf-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
               <div class="d-flex align-items-center gap-2">
-                <span class="rounded p-1 text-white d-inline-flex align-items-center justify-content-center" style="background:#721896; width:26px; height:26px;">
-                  <i class="bi bi-list-check" style="font-size:0.85rem;"></i>
-                </span>
-                <strong class="text-dark" style="font-size:0.95rem;">Registro de Movimientos (<span id="contadorTotal"><?= number_format($totalRegistros) ?></span>)</strong>
+                <i class="bi bi-list-check"></i>
+                <strong class="text-dark" style="font-size:0.92rem;">Registro de Movimientos (<span id="contadorTotal"><?= number_format($totalRegistros) ?></span>)</strong>
               </div>
               <div class="d-flex align-items-center gap-3">
                 <span class="badge bg-light text-dark border" id="paginaLabel">Pagina <?= $pagina ?> de <?= max(1, $totalPaginas) ?></span>
@@ -458,24 +435,24 @@ function renderDescripcionMovimiento($h) {
                           </td>
                           <td>
                             <span class="sf-user-tag">
-                              <i class="bi bi-person-fill text-purple"></i> <?= htmlspecialchars($h['NombreUsuario']) ?>
+                              <i class="bi bi-person text-secondary"></i> <?= htmlspecialchars($h['NombreUsuario']) ?>
                             </span>
                           </td>
                           <td>
                             <?php if ($h['Entidad'] === 'Donante'): ?>
-                              <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1" style="font-size:0.82rem;">
-                                <i class="bi bi-people-fill me-1"></i> Donante <?= $h['ID_Registro'] ? '#' . $h['ID_Registro'] : '' ?>
+                              <span class="badge rounded-pill px-2 py-1" style="background:#eff6ff; color:#1d4ed8; border:1px solid #dbeafe; font-size:0.74rem; font-weight:600;">
+                                <i class="bi bi-people me-1"></i> Donante <?= $h['ID_Registro'] ? '#' . $h['ID_Registro'] : '' ?>
                               </span>
                             <?php elseif ($h['Entidad'] === 'Donativo'): ?>
-                              <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" style="font-size:0.82rem;">
+                              <span class="badge rounded-pill px-2 py-1" style="background:#eef6ee; color:#2e844a; border:1px solid #d1fae5; font-size:0.74rem; font-weight:600;">
                                 <i class="bi bi-coin me-1"></i> Donativo <?= $h['ID_Registro'] ? '#' . $h['ID_Registro'] : '' ?>
                               </span>
                             <?php elseif ($h['Entidad'] === 'Mensaje'): ?>
-                              <span class="badge px-2 py-1" style="background:#f3e8ff; color:#721896; border:1px solid #d1a8e7; font-size:0.82rem;">
-                                <i class="bi bi-envelope-fill me-1"></i> Correo <?= $h['ID_Registro'] ? '#' . $h['ID_Registro'] : '' ?>
+                              <span class="badge rounded-pill px-2 py-1" style="background:#f3e8ff; color:#721896; border:1px solid #e9d5ff; font-size:0.74rem; font-weight:600;">
+                                <i class="bi bi-envelope me-1"></i> Correo <?= $h['ID_Registro'] ? '#' . $h['ID_Registro'] : '' ?>
                               </span>
                             <?php else: ?>
-                              <span class="badge bg-secondary-subtle text-secondary px-2 py-1" style="font-size:0.82rem;">
+                              <span class="badge rounded-pill bg-light text-secondary border px-2 py-1" style="font-size:0.74rem; font-weight:600;">
                                 <?= htmlspecialchars($h['Entidad']) ?> <?= $h['ID_Registro'] ? '#' . $h['ID_Registro'] : '' ?>
                               </span>
                             <?php endif; ?>
@@ -802,11 +779,11 @@ function renderDescripcionMovimiento($h) {
       function badgeEntidad(entidad, id) {
         const idBadge = id ? ` <span class="fw-normal text-muted" style="font-size:0.82rem;">#${id}</span>` : '';
         if (entidad === 'Donante') {
-          return `<span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1" style="font-size:0.82rem;"><i class="bi bi-people-fill me-1"></i> Donante${idBadge}</span>`;
+          return `<span class="badge rounded-pill px-2 py-1" style="background:#eff6ff; color:#1d4ed8; border:1px solid #dbeafe; font-size:0.74rem; font-weight:600;"><i class="bi bi-people me-1"></i> Donante${idBadge}</span>`;
         } else if (entidad === 'Donativo') {
-          return `<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" style="font-size:0.82rem;"><i class="bi bi-coin me-1"></i> Donativo${idBadge}</span>`;
+          return `<span class="badge rounded-pill px-2 py-1" style="background:#eef6ee; color:#2e844a; border:1px solid #d1fae5; font-size:0.74rem; font-weight:600;"><i class="bi bi-coin me-1"></i> Donativo${idBadge}</span>`;
         } else if (entidad === 'Mensaje') {
-          return `<span class="badge px-2 py-1" style="background:#f3e8ff; color:#721896; border:1px solid #d1a8e7; font-size:0.82rem;"><i class="bi bi-envelope-fill me-1"></i> Correo${idBadge}</span>`;
+          return `<span class="badge rounded-pill px-2 py-1" style="background:#f3e8ff; color:#721896; border:1px solid #e9d5ff; font-size:0.74rem; font-weight:600;"><i class="bi bi-envelope me-1"></i> Correo${idBadge}</span>`;
         }
         return `<span class="badge bg-secondary-subtle text-secondary px-2 py-1" style="font-size:0.82rem;">${escHtml(entidad)}${idBadge}</span>`;
       }
@@ -933,7 +910,7 @@ function renderDescripcionMovimiento($h) {
           const emailMatch = valNue.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
           const dest = emailMatch ? emailMatch[0] : '';
           descripcionPrincipal = dest ? `Correo enviado a: ${dest}` : valNue;
-          observacionesTexto = det || 'Mensaje institucional enviado a la donante';
+          observacionesTexto = det || 'Mensaje enviado a la donante';
         } 
         else if (entidad === 'Donativo') {
           seccionNombre = 'Historial de Donativos y Aportaciones';

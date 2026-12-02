@@ -84,6 +84,7 @@ try {
     <link href="../../assets/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="../dashboard.css" rel="stylesheet">
+    <link href="sf-views.css" rel="stylesheet">
 
     <style>
       .bi {
@@ -183,6 +184,174 @@ try {
         display: flex; align-items: center; justify-content: center;
         font-size: .72rem; font-weight: 800; color: #fff;
         flex-shrink: 0;
+      }
+
+      /* ── Panel Actividad estilo Salesforce en Ficha Integral ── */
+      .sf-ficha-tabs { border-bottom: 2px solid #e5e7eb; margin-bottom: 1rem; }
+      .sf-ficha-tabs .nav-link {
+        color: #4b5563;
+        font-weight: 600;
+        font-size: .9rem;
+        border: none;
+        border-bottom: 3px solid transparent;
+        padding: .55rem 1.1rem;
+        background: transparent;
+      }
+      .sf-ficha-tabs .nav-link.active {
+        color: #721896;
+        border-bottom-color: #721896;
+        background: transparent;
+      }
+      /* ── Estilo limpio Salesforce para Detalles y Aportaciones ── */
+      .sf-kpi-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: .55rem;
+        padding: .8rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+      }
+      .sf-kpi-icon {
+        width: 36px; height: 36px;
+        border-radius: .45rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+      }
+      .sf-kpi-label {
+        font-size: .7rem;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+        color: #706e6b;
+        font-weight: 600;
+        display: block;
+      }
+      .sf-kpi-val {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #181818;
+        margin: 0;
+        line-height: 1.25;
+      }
+      .sf-detail-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: .55rem;
+        padding: .85rem 1rem;
+      }
+      .sf-field-item {
+        padding-bottom: .45rem;
+        border-bottom: 1px solid #f1f5f9;
+        height: 100%;
+      }
+      .sf-field-label {
+        font-size: .74rem;
+        color: #706e6b;
+        display: block;
+        margin-bottom: 2px;
+      }
+      .sf-field-value {
+        font-size: .85rem;
+        color: #181818;
+        font-weight: 600;
+        word-break: break-word;
+      }
+      .sf-top-btn {
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #374151;
+        font-size: .8rem;
+        font-weight: 600;
+        border-radius: .45rem;
+        padding: 5px 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        transition: all .15s;
+      }
+      .sf-top-btn:hover { background: #f3f4f6; color: #111827; border-color: #9ca3af; }
+      .sf-top-btn-primary {
+        background: #721896;
+        border-color: #721896;
+        color: #ffffff;
+      }
+      .sf-top-btn-primary:hover { background: #5c1379; border-color: #5c1379; color: #ffffff; }
+      .sf-act-quick-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid #d1d5db;
+        background: #fff;
+        border-radius: .45rem;
+        padding: 5px 12px;
+        font-size: .8rem;
+        font-weight: 600;
+        color: #374151;
+        transition: all .15s;
+      }
+      .sf-act-quick-btn:hover { background: #f9fafb; border-color: #9ca3af; }
+      .sf-act-icon-box {
+        width: 24px; height: 24px;
+        border-radius: .3rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: .8rem;
+      }
+      .sf-act-section-hdr {
+        background: #f3f4f6;
+        border-radius: .4rem;
+        padding: .45rem .8rem;
+        font-size: .84rem;
+        font-weight: 700;
+        color: #1f2937;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .sf-timeline-wrap {
+        position: relative;
+        padding-left: 26px;
+        margin-top: .6rem;
+      }
+      .sf-timeline-wrap::before {
+        content: "";
+        position: absolute;
+        left: 11px;
+        top: 6px;
+        bottom: 6px;
+        width: 2px;
+        background: #e5e7eb;
+      }
+      .sf-timeline-item {
+        position: relative;
+        padding: .5rem .75rem;
+        border-radius: .45rem;
+        border: 1px solid #f0eef5;
+        background: #fff;
+        margin-bottom: .55rem;
+        transition: box-shadow .12s;
+      }
+      .sf-timeline-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+      .sf-timeline-dot {
+        position: absolute;
+        left: -26px;
+        top: .65rem;
+        width: 22px;
+        height: 22px;
+        border-radius: .35rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: .72rem;
+        z-index: 1;
       }
       .ac-name  { font-weight: 600; font-size: .85rem; color: #111827; }
       .ac-email { font-size: .75rem; color: #6b7280; }
@@ -300,28 +469,28 @@ try {
                     <tr>
                       <td class="text-muted fw-semibold">#<?= $d['ID_Donante'] ?></td>
                       <td>
-                        <div class="fw-semibold text-dark">
+                        <div class="fw-semibold text-dark" style="font-size:.95rem;">
                           <a href="javascript:void(0)" onclick="verFichaDonante(<?= $d['ID_Donante'] ?>)" class="text-dark text-decoration-none hover-purple">
                             <?= htmlspecialchars($d['Nombre'] . ' ' . $d['ApellidoPaterno'] . ' ' . $d['ApellidoMaterno']) ?>
                           </a>
                         </div>
                         <?php if (!empty($d['Ocupacion'])): ?>
-                          <small class="text-muted"><i class="bi bi-briefcase me-1"></i><?= htmlspecialchars($d['Ocupacion']) ?></small>
+                          <span style="font-size:.85rem;color:#475569;"><i class="bi bi-briefcase me-1"></i><?= htmlspecialchars($d['Ocupacion']) ?></span>
                         <?php endif; ?>
                         <?php if (!empty($d['RFC'])): ?>
-                          <span class="badge bg-light text-secondary border ms-1" style="font-size:0.7rem;">RFC: <?= htmlspecialchars($d['RFC']) ?></span>
+                          <span class="badge bg-light text-secondary border ms-1" style="font-size:0.78rem;">RFC: <?= htmlspecialchars($d['RFC']) ?></span>
                         <?php endif; ?>
                       </td>
                       <td>
                         <?php if ($d['Email']): ?>
                           <div>
-                            <a href="mailto:<?= htmlspecialchars($d['Email']) ?>" class="text-decoration-none text-muted small">
+                            <a href="mailto:<?= htmlspecialchars($d['Email']) ?>" class="text-decoration-none" style="font-size:.88rem;color:#475569;">
                               <i class="bi bi-envelope me-1"></i><?= htmlspecialchars($d['Email']) ?>
                             </a>
                           </div>
                         <?php endif; ?>
                         <?php if ($d['Telefono']): ?>
-                          <small class="text-muted"><i class="bi bi-telephone me-1"></i><?= htmlspecialchars($d['Telefono']) ?></small>
+                          <span style="font-size:.86rem;color:#475569;"><i class="bi bi-telephone me-1"></i><?= htmlspecialchars($d['Telefono']) ?></span>
                         <?php endif; ?>
                       </td>
                       <td class="text-center">
@@ -384,7 +553,7 @@ try {
 
     <!-- Modal: Ficha del Donante e Historial de Donaciones -->
     <div class="modal fade" id="modalFichaDonante" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-xl">
+      <div class="modal-dialog modal-dialog-centered modal-fullscreen-lg-down" style="max-width: 95vw; width: 1420px;">
         <div class="modal-content border-0 shadow">
           <div class="modal-header text-white" style="background:#721896;">
             <h5 class="modal-title" id="fd_titulo"><i class="bi bi-person-vcard-fill me-2"></i> Ficha Integral del Donante</h5>
@@ -411,17 +580,17 @@ try {
                 </div>
               </div>
               <div class="d-flex gap-2 flex-wrap">
-                <a href="#" class="btn btn-sm btn-primary fw-semibold shadow-sm px-3" id="fd_btn_editar_link_top" title="Editar información personal y fiscal del donante">
-                  <i class="bi bi-pencil-square me-1"></i> Editar Donante
+                <a href="#" class="sf-top-btn" id="fd_btn_editar_link_top" title="Editar información personal y fiscal del donante">
+                  <i class="bi bi-pencil-square text-muted"></i> Editar Donante
                 </a>
-                <a href="#" class="btn btn-sm btn-purple shadow-sm" id="fd_btn_donar">
-                  <i class="bi bi-cash-stack me-1"></i> + Nueva Aportación
+                <a href="#" class="sf-top-btn sf-top-btn-primary" id="fd_btn_donar">
+                  <i class="bi bi-plus-circle"></i> Nueva Aportación
                 </a>
-                <button class="btn btn-sm btn-outline-purple" id="fd_btn_correo">
-                  <i class="bi bi-envelope-paper-heart me-1"></i> Redactar Correo
+                <button type="button" class="sf-top-btn" id="fd_btn_correo">
+                  <i class="bi bi-envelope text-muted"></i> Redactar Correo
                 </button>
-                <button class="btn btn-sm btn-outline-secondary" id="fd_btn_toggle_estatus" onclick="toggleEstatusModal()">
-                  <i class="bi bi-arrow-repeat me-1"></i> Cambiar Estado
+                <button type="button" class="sf-top-btn" id="fd_btn_toggle_estatus" onclick="toggleEstatusModal()">
+                  <i class="bi bi-arrow-repeat text-muted"></i> Cambiar Estado
                 </button>
               </div>
             </div>
@@ -429,111 +598,310 @@ try {
             <!-- KPIs Rápidos del Donante -->
             <div class="row g-3 mb-4">
               <div class="col-md-4 col-sm-4 col-12">
-                <div class="p-3 rounded-3 bg-light border text-center">
-                  <small class="text-muted text-uppercase fw-semibold d-block" style="font-size: 0.72rem;">Total Aportado</small>
-                  <h4 class="fw-bold text-success mb-0 mt-1" id="fd_kpi_total">$0.00</h4>
+                <div class="sf-kpi-card">
+                  <div class="sf-kpi-icon" style="background:#eef6ee;color:#2e844a;">
+                    <i class="bi bi-cash-coin"></i>
+                  </div>
+                  <div>
+                    <span class="sf-kpi-label">Total Aportado</span>
+                    <h4 class="sf-kpi-val" id="fd_kpi_total">$0.00</h4>
+                  </div>
                 </div>
               </div>
               <div class="col-md-4 col-sm-4 col-12">
-                <div class="p-3 rounded-3 bg-light border text-center">
-                  <small class="text-muted text-uppercase fw-semibold d-block" style="font-size: 0.72rem;">N° Donativos</small>
-                  <h4 class="fw-bold text-dark mb-0 mt-1" id="fd_kpi_donativos">0</h4>
+                <div class="sf-kpi-card">
+                  <div class="sf-kpi-icon" style="background:#f3e8ff;color:#721896;">
+                    <i class="bi bi-receipt"></i>
+                  </div>
+                  <div>
+                    <span class="sf-kpi-label">N° Donativos</span>
+                    <h4 class="sf-kpi-val" id="fd_kpi_donativos">0</h4>
+                  </div>
                 </div>
               </div>
               <div class="col-md-4 col-sm-4 col-12">
-                <div class="p-3 rounded-3 bg-light border text-center">
-                  <small class="text-muted text-uppercase fw-semibold d-block" style="font-size: 0.72rem;">Última Aportación</small>
-                  <h5 class="fw-bold text-secondary mb-0 mt-1" id="fd_kpi_ultima">Sin registro</h5>
-                </div>
-              </div>
-            </div>
-
-            <!-- Fila de Información Personal y de Contacto -->
-            <div class="card border mb-3 bg-light">
-              <div class="card-body p-3">
-                <div class="row g-3 small">
-                  <div class="col-md-4">
-                    <span class="text-muted d-block">Correo Electrónico:</span>
-                    <strong class="text-dark" id="fd_email">-</strong>
+                <div class="sf-kpi-card">
+                  <div class="sf-kpi-icon" style="background:#eff6ff;color:#0176d3;">
+                    <i class="bi bi-calendar-check"></i>
                   </div>
-                  <div class="col-md-4">
-                    <span class="text-muted d-block">Teléfono:</span>
-                    <strong class="text-dark" id="fd_telefono">-</strong>
-                  </div>
-                  <div class="col-md-4">
-                    <span class="text-muted d-block">Fecha de Cumpleaños:</span>
-                    <strong class="text-dark" id="fd_cumple">-</strong>
-                  </div>
-                  <div class="col-md-4">
-                    <span class="text-muted d-block">Ocupación / Profesión:</span>
-                    <strong class="text-dark" id="fd_ocupacion">-</strong>
-                  </div>
-                  <div class="col-md-8">
-                    <span class="text-muted d-block">Domicilio / Ubicación:</span>
-                    <strong class="text-dark" id="fd_domicilio">-</strong>
+                  <div>
+                    <span class="sf-kpi-label">Última Aportación</span>
+                    <h5 class="sf-kpi-val" style="font-size:1rem;" id="fd_kpi_ultima">Sin registro</h5>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Fila de Datos Fiscales (CFDI 4.0 / SAT) -->
-            <div class="card border mb-4" style="background-color: #faf5ff; border-color: #e9d5ff !important;">
-              <div class="card-body p-3">
-                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom" style="border-color: #e9d5ff !important;">
-                  <span class="fw-bold small text-purple" style="color: #721896; letter-spacing: 0.3px;">
-                    <i class="bi bi-receipt me-1"></i> Datos Fiscales (Deducibles de Impuestos / SAT)
-                  </span>
-                  <span id="fd_badge_fiscal_estado" class="badge bg-secondary-subtle text-secondary" style="font-size: 0.72rem;">Sin datos fiscales</span>
-                </div>
-                <div class="row g-3 small">
-                  <div class="col-md-4">
-                    <span class="text-muted d-block">Razón Social Fiscal:</span>
-                    <strong class="text-dark" id="fd_razon_social">-</strong>
+            <!-- Recordatorio de tareas pendientes del usuario para este donante -->
+            <div id="fd_alerta_tareas_pendientes" class="d-none mb-3 px-3 py-2 rounded border d-flex justify-content-between align-items-center flex-wrap gap-2" style="background:#fffbeb;border-color:#fde68a !important;">
+              <div class="d-flex align-items-center gap-2" style="font-size:.84rem;color:#92400e;">
+                <i class="bi bi-bell-fill text-warning"></i>
+                <span>Tienes tareas pendientes con este donante.</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:.76rem;background:#fff;" onclick="bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-ficha-actividad')).show()">
+                <i class="bi bi-list-check me-1"></i>Ver tareas
+              </button>
+            </div>
+
+            <!-- Pestañas de la Ficha Integral estilo Salesforce -->
+            <ul class="nav sf-ficha-tabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tab-ficha-detalles" data-bs-toggle="tab" data-bs-target="#pane-ficha-detalles" type="button" role="tab">
+                  <i class="bi bi-person-vcard me-1"></i>Detalles
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-ficha-actividad" data-bs-toggle="tab" data-bs-target="#pane-ficha-actividad" type="button" role="tab">
+                  <i class="bi bi-activity me-1"></i>Actividad
+                  <span class="badge rounded-pill ms-1" style="background:#f3e8ff;color:#721896;font-size:.7rem;" id="fd_act_total_badge">0</span>
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content">
+              <!-- PESTAÑA 1: DETALLES (ESTILO LIMPIO SALESFORCE) -->
+              <div class="tab-pane fade show active" id="pane-ficha-detalles" role="tabpanel">
+                <div class="row g-3">
+                  <!-- Columna izquierda: Información Personal y de Contacto -->
+                  <div class="col-lg-6">
+                    <div class="sf-act-section-hdr mb-2" data-bs-toggle="collapse" data-bs-target="#fd_col_personal">
+                      <span><i class="bi bi-chevron-down me-1"></i> Información Personal y de Contacto</span>
+                    </div>
+                    <div class="collapse show" id="fd_col_personal">
+                      <div class="sf-detail-card">
+                        <div class="row g-3">
+                          <div class="col-md-6">
+                            <div class="sf-field-item">
+                              <span class="sf-field-label">Correo Electrónico</span>
+                              <span class="sf-field-value" id="fd_email">-</span>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="sf-field-item">
+                              <span class="sf-field-label">Teléfono</span>
+                              <span class="sf-field-value" id="fd_telefono">-</span>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="sf-field-item">
+                              <span class="sf-field-label">Fecha de Cumpleaños</span>
+                              <span class="sf-field-value" id="fd_cumple">-</span>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="sf-field-item">
+                              <span class="sf-field-label">Ocupación / Profesión</span>
+                              <span class="sf-field-value" id="fd_ocupacion">-</span>
+                            </div>
+                          </div>
+                          <div class="col-12">
+                            <div class="sf-field-item">
+                              <span class="sf-field-label">Domicilio / Ubicación</span>
+                              <span class="sf-field-value" id="fd_domicilio">-</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div class="col-md-4">
-                    <span class="text-muted d-block">RFC:</span>
-                    <strong class="text-dark font-monospace" id="fd_rfc_completo">-</strong>
-                    <span class="badge bg-light text-secondary border ms-1" id="fd_tipo_persona">-</span>
-                  </div>
-                  <div class="col-md-4">
-                    <span class="text-muted d-block">Código Postal Fiscal (SAT):</span>
-                    <strong class="text-dark" id="fd_cp_fiscal">-</strong>
-                  </div>
-                  <div class="col-md-4">
-                    <span class="text-muted d-block">Régimen Fiscal:</span>
-                    <strong class="text-dark" id="fd_regimen">-</strong>
-                  </div>
-                  <div class="col-md-4">
-                    <span class="text-muted d-block">Uso de CFDI:</span>
-                    <strong class="text-dark" id="fd_uso_cfdi">-</strong>
-                  </div>
-                  <div class="col-md-4">
-                    <span class="text-muted d-block">Correo de Facturación:</span>
-                    <strong class="text-dark" id="fd_email_fiscal">-</strong>
+
+                  <!-- Columna derecha: Datos Fiscales (CFDI 4.0 / SAT) -->
+                  <div class="col-lg-6">
+                    <div class="sf-act-section-hdr justify-content-between mb-2" data-bs-toggle="collapse" data-bs-target="#fd_col_fiscal">
+                      <span><i class="bi bi-chevron-down me-1"></i> Datos Fiscales (Deducibles de Impuestos / SAT)</span>
+                      <span id="fd_badge_fiscal_estado" class="badge bg-white text-secondary border" style="font-size: 0.72rem;">Sin datos fiscales</span>
+                    </div>
+                    <div class="collapse show" id="fd_col_fiscal">
+                      <div class="sf-detail-card">
+                        <div class="row g-3">
+                          <div class="col-md-6">
+                            <div class="sf-field-item">
+                              <span class="sf-field-label">Razón Social Fiscal</span>
+                              <span class="sf-field-value" id="fd_razon_social">-</span>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="sf-field-item">
+                              <span class="sf-field-label">RFC</span>
+                              <span class="sf-field-value font-monospace" id="fd_rfc_completo">-</span>
+                              <span class="badge bg-light text-secondary border ms-1" style="font-size:.7rem;" id="fd_tipo_persona">-</span>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="sf-field-item">
+                              <span class="sf-field-label">Código Postal Fiscal (SAT)</span>
+                              <span class="sf-field-value" id="fd_cp_fiscal">-</span>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="sf-field-item">
+                              <span class="sf-field-label">Régimen Fiscal</span>
+                              <span class="sf-field-value" id="fd_regimen">-</span>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="sf-field-item">
+                              <span class="sf-field-label">Uso de CFDI</span>
+                              <span class="sf-field-value" id="fd_uso_cfdi">-</span>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="sf-field-item">
+                              <span class="sf-field-label">Correo de Facturación</span>
+                              <span class="sf-field-value" id="fd_email_fiscal">-</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Tabla del Historial de Donativos -->
-            <h6 class="fw-bold text-purple mb-3 text-uppercase" style="color:#721896; letter-spacing: 0.5px;">
-              <i class="bi bi-clock-history me-1"></i> Historial Completo de Aportaciones
-            </h6>
-            <div class="table-responsive border rounded-3 bg-white mb-2">
-              <table class="table table-hover tabla-con-id align-middle mb-0" id="fd_tabla_donativos" style="table-layout: fixed; width: 100%;">
-                <thead class="table-light small text-uppercase">
-                  <tr>
-                    <th style="width: 70px;">Folio</th>
-                    <th style="width: 170px;">Fecha y Hora</th>
-                    <th style="width: 180px;">Método / Tipo</th>
-                    <th class="text-end" style="width: auto;">Monto / Detalle</th>
-                    <th class="text-center" style="width: 110px;">Carta PDF</th>
-                  </tr>
-                </thead>
-                <tbody id="fd_tbody_donativos">
-                  <!-- Se llena dinámicamente -->
-                </tbody>
-              </table>
+              <!-- PESTAÑA 2: ACTIVIDAD Y HISTORIAL DE APORTACIONES ESTILO SALESFORCE -->
+              <div class="tab-pane fade" id="pane-ficha-actividad" role="tabpanel">
+                <div class="row g-4 align-items-start">
+                  <!-- Columna izquierda: Actividad (Tareas, Llamadas, Correos, Línea de tiempo) -->
+                  <div class="col-lg-6">
+                <!-- Botones de acción rápida -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                  <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="sf-act-quick-btn" onclick="abrirFormActividad('Tarea')">
+                      <span class="sf-act-icon-box" style="background:#2e844a;"><i class="bi bi-list-check"></i></span>
+                      Nueva Tarea
+                    </button>
+                    <button type="button" class="sf-act-quick-btn" onclick="abrirFormActividad('Llamada')">
+                      <span class="sf-act-icon-box" style="background:#00a1e0;"><i class="bi bi-telephone-fill"></i></span>
+                      Registrar Llamada
+                    </button>
+                    <button type="button" class="sf-act-quick-btn" onclick="document.getElementById('fd_btn_correo')?.click()">
+                      <span class="sf-act-icon-box" style="background:#6b7280;"><i class="bi bi-envelope-fill"></i></span>
+                      Enviar Correo
+                    </button>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <select id="fd_act_filtro" class="form-select form-select-sm" style="width:auto;font-size:.78rem;" onchange="fdActPagina=1;renderizarActividadTimeline()">
+                      <option value="todos">Todas las actividades</option>
+                      <option value="correo">Solo Correos</option>
+                      <option value="llamada">Solo Llamadas</option>
+                      <option value="tarea">Solo Tareas</option>
+                      <option value="donativo">Solo Donativos</option>
+                    </select>
+                    <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fw-semibold" style="color:#721896;font-size:.78rem;" onclick="verFichaDonante(currentDonanteId)">
+                      Actualizar
+                    </button>
+                    <span class="text-muted">•</span>
+                    <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fw-semibold" style="color:#721896;font-size:.78rem;" onclick="toggleAmpliarTodoActividad()">
+                      <span id="fd_act_ampliar_lbl">Ampliar todo</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Formulario rápido en línea para Tarea o Llamada -->
+                <div class="card border mb-3 d-none" id="fd_form_actividad_box" style="background:#ffffff;border-color:#d1d5db !important;box-shadow:0 2px 8px rgba(0,0,0,.05);">
+                  <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                      <strong class="small text-dark" id="fd_form_act_titulo">Nueva Tarea</strong>
+                      <button type="button" class="btn-close btn-sm" onclick="cerrarFormActividad()"></button>
+                    </div>
+                    <input type="hidden" id="fd_act_tipo" value="Tarea">
+                    <div class="row g-2">
+                      <div class="col-12">
+                        <label class="form-label mb-1 text-muted" style="font-size:.74rem;font-weight:600;">Asunto <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control form-control-sm" id="fd_act_asunto" placeholder="Ej. Enviar recibo fiscal, Llamada de seguimiento..." maxlength="150">
+                      </div>
+                      <div class="col-md-4" id="fd_act_fecha_wrap">
+                        <label class="form-label mb-1 text-muted" style="font-size:.74rem;font-weight:600;">Fecha de vencimiento</label>
+                        <input type="date" class="form-control form-control-sm" id="fd_act_fecha" title="Fecha de vencimiento" style="font-size:.8rem;">
+                      </div>
+                      <div class="col-md-4" id="fd_act_estado_wrap">
+                        <label class="form-label mb-1 text-muted" style="font-size:.74rem;font-weight:600;">Estado</label>
+                        <select class="form-select form-select-sm" id="fd_act_estado" style="font-size:.8rem;">
+                          <option value="No iniciada" selected>No iniciada</option>
+                          <option value="En curso">En curso</option>
+                          <option value="En espera">En espera</option>
+                          <option value="Aplazada">Aplazada</option>
+                          <option value="Completada">Completada</option>
+                        </select>
+                      </div>
+                      <div class="col-md-4" id="fd_act_asignado_wrap">
+                        <label class="form-label mb-1 text-muted" style="font-size:.74rem;font-weight:600;">Asignado a</label>
+                        <?php
+                          $uidSes = (int)($_SESSION['user_id'] ?? 0);
+                          $nombreUsuarioSes = trim((string)($_SESSION['user_name'] ?? $_SESSION['nombre'] ?? ''));
+                          if ($uidSes > 0) {
+                              try {
+                                  $stmtPersSes = $conn->prepare("SELECT Nombre FROM personal WHERE ID_Personal = :uid LIMIT 1");
+                                  $stmtPersSes->execute([':uid' => $uidSes]);
+                                  $rowPersSes = $stmtPersSes->fetch(PDO::FETCH_ASSOC);
+                                  if ($rowPersSes && !empty(trim($rowPersSes['Nombre']))) {
+                                      $nombreUsuarioSes = trim($rowPersSes['Nombre']);
+                                  }
+                              } catch (Throwable $ignore) {}
+                          }
+                          if ($nombreUsuarioSes === '') {
+                              $nombreUsuarioSes = 'Usuario en sesión';
+                          }
+                        ?>
+                        <div class="form-control form-control-sm bg-light text-dark d-flex align-items-center gap-1 text-truncate" style="font-size:.8rem;" title="<?= htmlspecialchars($nombreUsuarioSes) ?>">
+                          <i class="bi bi-person-check-fill" style="color:#721896;"></i>
+                          <span class="text-truncate fw-semibold"><?= htmlspecialchars($nombreUsuarioSes) ?></span>
+                        </div>
+                        <input type="hidden" id="fd_act_asignado" value="<?= $uidSes ?>" data-default-uid="<?= $uidSes ?>">
+                      </div>
+                      <div class="col-12">
+                        <label class="form-label mb-1 text-muted" style="font-size:.74rem;font-weight:600;">Comentarios / Descripción</label>
+                        <textarea class="form-control form-control-sm" id="fd_act_desc" rows="2" placeholder="Notas o detalles adicionales..." maxlength="400"></textarea>
+                      </div>
+                      <div class="col-12 text-end mt-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick="cerrarFormActividad()">Cancelar</button>
+                        <button type="button" class="btn btn-sm btn-purple fw-semibold px-3" onclick="guardarActividadDonante()">
+                          <i class="bi bi-check2 me-1"></i>Guardar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Sección 1: Tareas y Llamadas (mini menú con estado) -->
+                <div class="mb-3">
+                  <div class="sf-act-section-hdr justify-content-between" data-bs-toggle="collapse" data-bs-target="#fd_col_proximas">
+                    <span><i class="bi bi-chevron-down me-1"></i> Tareas y Llamadas <span class="badge bg-secondary-subtle text-dark ms-1" id="fd_act_pend_count">0</span></span>
+                  </div>
+                  <div class="collapse show" id="fd_col_proximas">
+                    <div class="d-flex flex-wrap gap-1 pt-2 pb-1" id="fd_act_tl_tabs">
+                      <button type="button" class="btn btn-sm py-1 px-2 fw-semibold" data-tl-tab="todos" onclick="cambiarTabTareasLlamadas('todos')" style="font-size:12px;border-radius:6px;background:#721896;color:#fff;">
+                        Todas (<span id="fd_tl_cnt_todos">0</span>)
+                      </button>
+                      <button type="button" class="btn btn-sm py-1 px-2 fw-semibold" data-tl-tab="Tarea" onclick="cambiarTabTareasLlamadas('Tarea')" style="font-size:12px;border-radius:6px;background:#f3f4f6;color:#4b5563;">
+                        Tareas (<span id="fd_tl_cnt_tareas">0</span>)
+                      </button>
+                      <button type="button" class="btn btn-sm py-1 px-2 fw-semibold" data-tl-tab="Llamada" onclick="cambiarTabTareasLlamadas('Llamada')" style="font-size:12px;border-radius:6px;background:#f3f4f6;color:#4b5563;">
+                        Llamadas (<span id="fd_tl_cnt_llamadas">0</span>)
+                      </button>
+                    </div>
+                    <div id="fd_act_proximas_body" class="pt-1" style="max-height:280px;overflow-y:auto;"></div>
+                  </div>
+                </div>
+
+                <!-- Sección 2: Línea de tiempo mensual -->
+                <div id="fd_act_timeline_container"></div>
+                  </div><!-- /col-lg-6 Actividad -->
+
+                  <!-- Columna derecha: Historial Completo de Aportaciones (estilo unificado con Actividad) -->
+                  <div class="col-lg-6">
+                    <div class="sf-act-section-hdr justify-content-between mb-2" data-bs-toggle="collapse" data-bs-target="#fd_col_historial" style="font-size:14px;">
+                      <span>
+                        <i class="bi bi-chevron-down me-1"></i> Historial Completo de Aportaciones
+                        <span class="badge rounded-pill ms-1" style="background:#f3e8ff;color:#721896;font-size:.75rem;" id="fd_don_total_badge">0</span>
+                      </span>
+                    </div>
+                    <div class="collapse show" id="fd_col_historial">
+                      <div id="fd_lista_donativos" class="pt-1"></div>
+                    </div>
+                  </div><!-- /col-lg-6 Historial -->
+                </div><!-- /row -->
+              </div>
             </div>
 
           </div>
@@ -628,10 +996,10 @@ try {
           const nombre = `${d.Nombre || ''} ${d.ApellidoPaterno || ''} ${d.ApellidoMaterno || ''}`.trim();
           const esActivo = (d.Estatus || 'Activo') === 'Activo';
           const total   = parseFloat(d.TotalAportado || 0).toLocaleString('es-MX', { minimumFractionDigits: 2 });
-          const ocupBadge = d.Ocupacion ? `<small class="text-muted"><i class="bi bi-briefcase me-1"></i>${escHtml(d.Ocupacion)}</small>` : '';
-          const rfcBadge  = d.RFC ? `<span class="badge bg-light text-secondary border ms-1" style="font-size:0.7rem;">RFC: ${escHtml(d.RFC)}</span>` : '';
-          const emailHtml = d.Email ? `<div><a href="mailto:${escHtml(d.Email)}" class="text-decoration-none text-muted small"><i class="bi bi-envelope me-1"></i>${escHtml(d.Email)}</a></div>` : '';
-          const telHtml   = d.Telefono ? `<small class="text-muted"><i class="bi bi-telephone me-1"></i>${escHtml(d.Telefono)}</small>` : '';
+          const ocupBadge = d.Ocupacion ? `<span style="font-size:.85rem;color:#475569;"><i class="bi bi-briefcase me-1"></i>${escHtml(d.Ocupacion)}</span>` : '';
+          const rfcBadge  = d.RFC ? `<span class="badge bg-light text-secondary border ms-1" style="font-size:0.78rem;">RFC: ${escHtml(d.RFC)}</span>` : '';
+          const emailHtml = d.Email ? `<div><a href="mailto:${escHtml(d.Email)}" class="text-decoration-none" style="font-size:.88rem;color:#475569;"><i class="bi bi-envelope me-1"></i>${escHtml(d.Email)}</a></div>` : '';
+          const telHtml   = d.Telefono ? `<span style="font-size:.86rem;color:#475569;"><i class="bi bi-telephone me-1"></i>${escHtml(d.Telefono)}</span>` : '';
           const estatusBadge = esActivo
             ? `<span class="badge bg-success-subtle text-success px-2 py-1" style="cursor:pointer;" onclick="cambiarEstatus(${d.ID_Donante},'Inactivo')" title="Clic para marcar Inactivo"><i class="bi bi-check-circle-fill me-1"></i>Activo</span>`
             : `<span class="badge bg-secondary-subtle text-secondary px-2 py-1" style="cursor:pointer;" onclick="cambiarEstatus(${d.ID_Donante},'Activo')" title="Clic para Reactivar"><i class="bi bi-pause-circle-fill me-1"></i>Inactivo</span>`;
@@ -639,7 +1007,7 @@ try {
           return `<tr>
             <td class="text-muted fw-semibold">#${d.ID_Donante}</td>
             <td>
-              <div class="fw-semibold text-dark">
+              <div class="fw-semibold text-dark" style="font-size:.95rem;">
                 <a href="javascript:void(0)" onclick="verFichaDonante(${d.ID_Donante})" class="text-dark text-decoration-none">${escHtml(nombre)}</a>
               </div>
               ${ocupBadge}${rfcBadge}
@@ -698,8 +1066,11 @@ try {
         document.getElementById('fd_cargando').classList.remove('d-none');
         document.getElementById('fd_contenido').classList.add('d-none');
         
-        const modal = new bootstrap.Modal(document.getElementById('modalFichaDonante'));
-        modal.show();
+        const modalEl = document.getElementById('modalFichaDonante');
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        if (!modalEl.classList.contains('show')) {
+          modal.show();
+        }
 
         fetch(`ajax/historial_donante.php?id=${id}`)
           .then(res => res.json())
@@ -778,94 +1149,15 @@ try {
               };
             }
 
-            // Tabla de donativos
-            const tbody = document.getElementById('fd_tbody_donativos');
-            tbody.innerHTML = '';
-            if (donativos.length === 0) {
-              tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">Este donante aún no tiene aportaciones registradas.</td></tr>`;
-            } else {
-              donativos.forEach(item => {
-                const esMonetario = parseFloat(item.MontoDonacion || 0) > 0;
-                let montoHtml = '';
+            // Historial de donativos (estilo unificado con Actividad + paginación)
+            fdDonLista = donativos || [];
+            fdDonPagina = 1;
+            const badgeDonTotal = document.getElementById('fd_don_total_badge');
+            if (badgeDonTotal) badgeDonTotal.textContent = fdDonLista.length;
+            renderizarHistorialDonativos();
 
-                if (esMonetario) {
-                  montoHtml = `<span class="badge bg-success-subtle text-success fs-6 fw-bold px-2 py-1">$${parseFloat(item.MontoDonacion).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>`;
-                } else {
-                  const desc = (item.DescripcionEspecie || '').trim();
-                  if (desc) {
-                    const esLargo = desc.length > 32;
-                    const descCorta = esLargo ? desc.substring(0, 30) + '...' : desc;
-                    const descEsc = escHtml(desc);
-                    const descCortaEsc = escHtml(descCorta);
-                    const descEncoded = encodeURIComponent(desc);
-                    const tipoEsc = escHtml(item.TipoDonacion || 'Bienes / Especie');
-
-                    montoHtml = `
-                      <div class="d-inline-flex flex-column align-items-end" style="max-width: 100%;">
-                        <span class="badge text-start text-break border px-2 py-1" 
-                              style="background-color: #faf5ff; color: #721896; border-color: #d1a8e7 !important; font-size: 0.8rem; font-weight: 500; max-width: 100%; white-space: normal; word-break: break-word; overflow-wrap: anywhere;"
-                              title="${descEsc}">
-                          <i class="bi bi-box-seam me-1 text-purple"></i>${descCortaEsc}
-                        </span>
-                        ${esLargo ? `
-                          <button type="button" class="btn btn-link btn-sm p-0 text-purple text-decoration-none mt-1 fw-semibold" 
-                                  style="font-size: 0.72rem;" 
-                                  onclick="mostrarDetalleEspecie(${item.ID_Donativo}, '${tipoEsc}', '${descEncoded}')">
-                            <i class="bi bi-eye me-1"></i>Ver descripción completa
-                          </button>
-                        ` : ''}
-                      </div>
-                    `;
-                  } else {
-                    montoHtml = `<span class="badge bg-light text-secondary border px-2 py-1"><i class="bi bi-box-seam me-1"></i>En especie</span>`;
-                  }
-                }
-
-                const fechaStr = item.FechaDonacion 
-                  ? new Date(item.FechaDonacion).toLocaleString('es-MX', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true })
-                  : 'Automática';
-
-                const tipo = (item.TipoDonacion || '').trim();
-                let badgeMetodo = `<span class="badge px-2 py-1" style="background-color: #f8f9fa; color: #212529; border: 1px solid #dee2e6; font-weight: 600;"><i class="bi bi-credit-card-2-front me-1 text-primary"></i>${escHtml(tipo || 'No especificado')}</span>`;
-                if (tipo === 'En Especie' || tipo === 'Bienes / Mobiliario') {
-                  badgeMetodo = `<span class="badge px-2 py-1" style="background-color: #f3e8ff; color: #721896; border: 1px solid #d1a8e7; font-weight: 600;"><i class="bi bi-box-seam me-1" style="color: #721896;"></i>${escHtml(tipo)}</span>`;
-                } else if (tipo === 'Efectivo') {
-                  badgeMetodo = `<span class="badge px-2 py-1" style="background-color: #eafaf1; color: #0f5132; border: 1px solid #c3e6cb; font-weight: 600;"><i class="bi bi-cash me-1 text-success"></i>Efectivo</span>`;
-                } else if (tipo === 'PayPal') {
-                  badgeMetodo = `<span class="badge px-2 py-1" style="background-color: #e8f4fd; color: #003087; border: 1px solid #b8daff; font-weight: 600;"><i class="bi bi-paypal me-1"></i>PayPal</span>`;
-                } else if (tipo === 'Cheque' || tipo === 'Cheques') {
-                  badgeMetodo = `<span class="badge px-2 py-1" style="background-color: #f8f9fa; color: #495057; border: 1px solid #ced4da; font-weight: 600;"><i class="bi bi-card-text me-1"></i>${escHtml(tipo)}</span>`;
-                } else if (tipo === 'Autogestivo') {
-                  badgeMetodo = `<span class="badge px-2 py-1" style="background-color: #fff9e6; color: #856404; border: 1px solid #ffeeba; font-weight: 600;">Autogestivo</span>`;
-                }
-
-                let badgeDeducible = '';
-                if (parseInt(item.RequiereRecibo || 0) === 1) {
-                  badgeDeducible = `<span class="badge bg-purple-subtle text-purple border border-purple mt-1 d-inline-block" style="font-size:0.7rem; padding: 2px 6px;" title="Recibo Deducible (CFDI)"><i class="bi bi-receipt me-1"></i>Deducible</span>`;
-                }
-
-                tbody.innerHTML += `
-                  <tr>
-                    <td class="fw-semibold text-muted">#${item.ID_Donativo}</td>
-                    <td><span class="small text-secondary"><i class="bi bi-calendar-event me-1"></i>${fechaStr}</span></td>
-                    <td>
-                      <div>${badgeMetodo}</div>
-                      ${badgeDeducible ? `<div>${badgeDeducible}</div>` : ''}
-                    </td>
-                    <td class="text-end" style="word-break: break-word; overflow-wrap: anywhere;">${montoHtml}</td>
-                    <td class="text-center">
-                      <a href="carta-agradecimiento.php?id=${item.ID_Donativo}" target="_blank"
-                         style="display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;padding:4px 8px;border-radius:6px;border:1.5px solid #721896;color:#721896;background:transparent;text-decoration:none;font-weight:600;white-space:nowrap;"
-                         title="Ver / Descargar Carta de Agradecimiento PDF"
-                         onmouseover="this.style.background='#721896';this.style.color='#fff';"
-                         onmouseout="this.style.background='transparent';this.style.color='#721896';">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" style="margin-right:4px;vertical-align:-2px;"><path d="M4 0h5.293A1 1 0 0 1 10 .293L13.707 4a1 1 0 0 1 .293.707V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2zm5.5 1.5v2a1 1 0 0 0 1 1h2l-3-3zM8 7.993c1.664-1.711 5.825 1.283 0 5.132-5.825-3.85-1.664-6.843 0-5.132z"/></svg> Carta
-                      </a>
-                    </td>
-                  </tr>
-                `;
-              });
-            }
+            // Cargar panel de Actividad estilo Salesforce
+            cargarDatosActividadFicha(data);
 
             document.getElementById('fd_cargando').classList.add('d-none');
             document.getElementById('fd_contenido').classList.remove('d-none');
@@ -953,6 +1245,632 @@ try {
         new bootstrap.Modal(document.getElementById('modalEnviarCorreo')).show();
       }
 
+      // ================================================================
+      // PANEL DE ACTIVIDAD ESTILO SALESFORCE (FICHA INTEGRAL)
+      // ================================================================
+      let fdActData = null;
+      let fdActTodoAmpliado = false;
+      let fdActPagina = 1;
+      const FD_ACT_POR_PAGINA = 5;
+      let fdDonLista = [];
+      let fdDonPagina = 1;
+      const FD_DON_POR_PAGINA = 5;
+
+      function renderizarHistorialDonativos() {
+        const cont = document.getElementById('fd_lista_donativos');
+        if (!cont) return;
+
+        if (!fdDonLista || fdDonLista.length === 0) {
+          cont.innerHTML = `
+            <div class="text-center py-4 text-muted" style="font-size:14px;">
+              <i class="bi bi-cash-coin fs-3 d-block mb-1 opacity-50"></i>
+              Este donante aún no tiene aportaciones registradas.
+            </div>`;
+          return;
+        }
+
+        const total = fdDonLista.length;
+        const totalPags = Math.max(1, Math.ceil(total / FD_DON_POR_PAGINA));
+        if (fdDonPagina > totalPags) fdDonPagina = totalPags;
+        if (fdDonPagina < 1) fdDonPagina = 1;
+        const inicio = (fdDonPagina - 1) * FD_DON_POR_PAGINA;
+        const pagItems = fdDonLista.slice(inicio, inicio + FD_DON_POR_PAGINA);
+
+        let html = '<div class="d-flex flex-column gap-2">';
+        pagItems.forEach(item => {
+          const montoNum = parseFloat(item.MontoDonacion || 0);
+          const esMonetario = montoNum > 0;
+          const desc = (item.DescripcionEspecie || '').trim();
+          const tipo = (item.TipoDonacion || 'No especificado').trim();
+          const fechaStr = item.FechaDonacion
+            ? new Date(item.FechaDonacion).toLocaleString('es-MX', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+            : 'Automática';
+
+          const tituloTxt = esMonetario
+            ? `$${montoNum.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`
+            : (desc ? `En especie: ${desc.length > 48 ? desc.substring(0, 45) + '...' : desc}` : 'Donativo en especie');
+
+          const esDeducible = parseInt(item.RequiereRecibo || 0) === 1;
+          const descEsc = escHtml(desc);
+          const tipoEsc = escHtml(tipo);
+          const descEncoded = encodeURIComponent(desc);
+
+          html += `
+            <div class="p-3 rounded border bg-white d-flex justify-content-between align-items-start gap-2" style="border-color:#e5e7eb !important;">
+              <div class="d-flex align-items-start gap-2 flex-grow-1" style="min-width:0;">
+                <div class="sf-timeline-dot ${esMonetario ? 'sf-dot-donativo' : 'sf-dot-correo'} mt-1 flex-shrink-0" style="width:28px;height:28px;font-size:13px;background:${esMonetario ? '#2e844a' : '#721896'};">
+                  <i class="bi ${esMonetario ? 'bi-cash-coin' : 'bi-box-seam'}"></i>
+                </div>
+                <div style="min-width:0;">
+                  <div class="fw-semibold text-truncate" style="color:#721896;font-size:14.5px;" title="${esMonetario ? '' : descEsc}">
+                    ${escHtml(tituloTxt)}
+                  </div>
+                  <div class="text-muted mt-1" style="font-size:13px;">
+                    <span>Folio #${item.ID_Donativo}</span>
+                    <span class="mx-1">•</span>
+                    <span>${escHtml(tipo)}</span>
+                    ${esDeducible ? `<span class="badge rounded-pill ms-1" style="background:#f3e8ff;color:#721896;font-size:11px;">Deducible</span>` : ''}
+                  </div>
+                  ${!esMonetario && desc.length > 48 ? `
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none mt-1 fw-semibold" style="color:#721896;font-size:12px;"
+                            onclick="mostrarDetalleEspecie(${item.ID_Donativo}, '${tipoEsc}', '${descEncoded}')">
+                      <i class="bi bi-eye me-1"></i>Ver descripción completa
+                    </button>` : ''}
+                </div>
+              </div>
+              <div class="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                <span class="text-muted" style="font-size:12px;white-space:nowrap;">${escHtml(fechaStr)}</span>
+                <a href="carta-agradecimiento.php?id=${item.ID_Donativo}" target="_blank" class="sf-top-btn py-1 px-2" style="font-size:12.5px;" title="Ver / Descargar Carta PDF">
+                  <i class="bi bi-file-earmark-pdf text-secondary"></i> Carta
+                </a>
+              </div>
+            </div>`;
+        });
+        html += '</div>';
+
+        if (totalPags > 1) {
+          const fin = Math.min(inicio + pagItems.length, total);
+          let pagHtml = `
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2 mt-2 border-top">
+              <small class="text-muted" style="font-size:12.5px;">Mostrando ${inicio + 1}–${fin} de ${total}</small>
+              <nav aria-label="Paginación de aportaciones">
+                <ul class="pagination pagination-sm mb-0">
+                  <li class="page-item ${fdDonPagina <= 1 ? 'disabled' : ''}">
+                    <button type="button" class="page-link" onclick="cambiarPaginaDonativos(${fdDonPagina - 1})" aria-label="Anterior">&laquo;</button>
+                  </li>`;
+          for (let p = 1; p <= totalPags; p++) {
+            const activo = p === fdDonPagina;
+            pagHtml += `
+                  <li class="page-item ${activo ? 'active' : ''}">
+                    <button type="button" class="page-link" style="${activo ? 'background-color:#721896;border-color:#721896;color:#fff;' : 'color:#374151;'}" onclick="cambiarPaginaDonativos(${p})">${p}</button>
+                  </li>`;
+          }
+          pagHtml += `
+                  <li class="page-item ${fdDonPagina >= totalPags ? 'disabled' : ''}">
+                    <button type="button" class="page-link" onclick="cambiarPaginaDonativos(${fdDonPagina + 1})" aria-label="Siguiente">&raquo;</button>
+                  </li>
+                </ul>
+              </nav>
+            </div>`;
+          html += pagHtml;
+        }
+
+        cont.innerHTML = html;
+      }
+
+      function cambiarPaginaDonativos(p) {
+        fdDonPagina = p;
+        renderizarHistorialDonativos();
+      }
+
+      function cargarDatosActividadFicha(data) {
+        fdActData = data;
+        fdActTodoAmpliado = false;
+        fdActPagina = 1;
+        fdActTlTab = 'todos';
+        actualizarEstiloTabsTl();
+        const lblAmpliar = document.getElementById('fd_act_ampliar_lbl');
+        if (lblAmpliar) lblAmpliar.textContent = 'Ampliar todo';
+
+        const formBox = document.getElementById('fd_form_actividad_box');
+        if (formBox) formBox.classList.add('d-none');
+
+        const totalItems = (data.mensajes ? data.mensajes.length : 0)
+          + (data.actividades ? data.actividades.length : 0)
+          + (data.donativos ? data.donativos.length : 0);
+        const badge = document.getElementById('fd_act_total_badge');
+        if (badge) badge.textContent = totalItems;
+
+        renderizarProximasVencidas();
+        renderizarActividadTimeline();
+      }
+
+      function abrirFormActividad(tipo) {
+        const box = document.getElementById('fd_form_actividad_box');
+        const titulo = document.getElementById('fd_form_act_titulo');
+        const tipoInp = document.getElementById('fd_act_tipo');
+        const fechaWrap = document.getElementById('fd_act_fecha_wrap');
+        const estadoWrap = document.getElementById('fd_act_estado_wrap');
+        const asignadoWrap = document.getElementById('fd_act_asignado_wrap');
+        const asuntoInp = document.getElementById('fd_act_asunto');
+        const fechaInp = document.getElementById('fd_act_fecha');
+        const estadoSel = document.getElementById('fd_act_estado');
+        const asignadoSel = document.getElementById('fd_act_asignado');
+        const descInp = document.getElementById('fd_act_desc');
+
+        tipoInp.value = tipo;
+        asuntoInp.value = '';
+        descInp.value = '';
+        if (tipo === 'Tarea') {
+          titulo.innerHTML = '<i class="bi bi-check2-square text-success me-1"></i> Nueva Tarea';
+          fechaWrap.classList.remove('d-none');
+          if (estadoWrap) estadoWrap.classList.remove('d-none');
+          if (asignadoWrap) asignadoWrap.classList.remove('d-none');
+          if (estadoSel) estadoSel.value = 'No iniciada';
+          if (asignadoSel && asignadoSel.dataset.defaultUid) asignadoSel.value = asignadoSel.dataset.defaultUid;
+          const hoy = new Date();
+          hoy.setDate(hoy.getDate() + 1);
+          fechaInp.value = hoy.toISOString().split('T')[0];
+          asuntoInp.placeholder = 'Ej: Enviar recibo fiscal, Llamar para agradecer...';
+        } else {
+          titulo.innerHTML = '<i class="bi bi-telephone-fill text-info me-1"></i> Registrar Llamada';
+          fechaWrap.classList.add('d-none');
+          if (estadoWrap) estadoWrap.classList.add('d-none');
+          if (asignadoWrap) asignadoWrap.classList.add('d-none');
+          fechaInp.value = '';
+          asuntoInp.placeholder = 'Ej: Llamada de seguimiento / Confirmación de donativo';
+        }
+        box.classList.remove('d-none');
+        asuntoInp.focus();
+      }
+
+      function cerrarFormActividad() {
+        const box = document.getElementById('fd_form_actividad_box');
+        if (box) box.classList.add('d-none');
+      }
+
+      function guardarActividadDonante() {
+        if (!currentDonanteId) return;
+        const tipo = document.getElementById('fd_act_tipo').value;
+        const asunto = document.getElementById('fd_act_asunto').value.trim();
+        const fecha = document.getElementById('fd_act_fecha').value;
+        const estado = document.getElementById('fd_act_estado') ? document.getElementById('fd_act_estado').value : 'No iniciada';
+        const asignadoA = document.getElementById('fd_act_asignado') ? document.getElementById('fd_act_asignado').value : '';
+        const desc = document.getElementById('fd_act_desc').value.trim();
+
+        if (!asunto) {
+          alert('Escribe un asunto para la actividad.');
+          document.getElementById('fd_act_asunto').focus();
+          return;
+        }
+
+        const fd = new FormData();
+        fd.append('accion', 'crear');
+        fd.append('id_donante', currentDonanteId);
+        fd.append('tipo', tipo);
+        fd.append('asunto', asunto);
+        fd.append('fecha_vencimiento', fecha);
+        fd.append('estado', estado);
+        fd.append('asignado_a', asignadoA);
+        fd.append('descripcion', desc);
+
+        fetch('acciones/actividad-donante.php', { method: 'POST', body: fd })
+          .then(r => r.json())
+          .then(res => {
+            if (!res.success) {
+              alert(res.error || res.message || 'No se pudo guardar la actividad.');
+              return;
+            }
+            cerrarFormActividad();
+            verFichaDonante(currentDonanteId);
+          })
+          .catch(() => alert('Error de conexión al guardar actividad.'));
+      }
+
+      function completarActividadDonante(idActividad) {
+        const fd = new FormData();
+        fd.append('accion', 'completar');
+        fd.append('id_actividad', idActividad);
+        fetch('acciones/actividad-donante.php', { method: 'POST', body: fd })
+          .then(r => r.json())
+          .then(res => {
+            if (res.success && currentDonanteId) {
+              verFichaDonante(currentDonanteId);
+            }
+          });
+      }
+
+      function eliminarActividadDonante(idActividad) {
+        Swal.fire({
+          title: '¿Eliminar esta actividad?',
+          text: '¿Estás segura de eliminar esta actividad del historial? Esta acción no se puede deshacer.',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#d33',
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: 'Sí, eliminar',
+          cancelButtonText: 'Cancelar'
+        }).then((result) => {
+          if (!result.isConfirmed) return;
+          const fd = new FormData();
+          fd.append('accion', 'eliminar');
+          fd.append('id_actividad', idActividad);
+          fetch('acciones/actividad-donante.php', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(res => {
+              if (res.success && currentDonanteId) {
+                verFichaDonante(currentDonanteId);
+              }
+            });
+        });
+      }
+
+      // Limpiar cualquier backdrop residual al cerrar la Ficha Integral
+      document.getElementById('modalFichaDonante')?.addEventListener('hidden.bs.modal', () => {
+        if (document.querySelectorAll('.modal.show').length === 0) {
+          document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+          document.body.classList.remove('modal-open');
+          document.body.style.removeProperty('overflow');
+          document.body.style.removeProperty('padding-right');
+        }
+      });
+
+      let fdActTlTab = 'todos';
+
+      function actualizarEstiloTabsTl() {
+        document.querySelectorAll('#fd_act_tl_tabs button[data-tl-tab]').forEach(btn => {
+          const activo = btn.dataset.tlTab === fdActTlTab;
+          btn.style.background = activo ? '#721896' : '#f3f4f6';
+          btn.style.color = activo ? '#ffffff' : '#4b5563';
+        });
+      }
+
+      function cambiarTabTareasLlamadas(tab) {
+        fdActTlTab = tab || 'todos';
+        actualizarEstiloTabsTl();
+        renderizarProximasVencidas();
+      }
+
+      function cambiarEstadoActividadDonante(idActividad, nuevoEstado) {
+        const fd = new FormData();
+        fd.append('accion', 'cambiar_estado');
+        fd.append('id_actividad', idActividad);
+        fd.append('estado', nuevoEstado);
+        fetch('acciones/actividad-donante.php', { method: 'POST', body: fd })
+          .then(r => r.json())
+          .then(res => {
+            if (res.success && currentDonanteId) {
+              verFichaDonante(currentDonanteId);
+            }
+          });
+      }
+
+      function renderizarProximasVencidas() {
+        const body = document.getElementById('fd_act_proximas_body');
+        const countEl = document.getElementById('fd_act_pend_count');
+        if (!body || !fdActData) return;
+
+        const todasActs = fdActData.actividades || [];
+        const tareas = todasActs.filter(a => a.Tipo === 'Tarea');
+        const llamadas = todasActs.filter(a => a.Tipo === 'Llamada');
+        const pendientes = tareas.filter(a => a.Estado !== 'Completada');
+
+        const cTodos = document.getElementById('fd_tl_cnt_todos');
+        const cTar = document.getElementById('fd_tl_cnt_tareas');
+        const cLlam = document.getElementById('fd_tl_cnt_llamadas');
+        if (cTodos) cTodos.textContent = todasActs.length;
+        if (cTar) cTar.textContent = tareas.length;
+        if (cLlam) cLlam.textContent = llamadas.length;
+
+        if (countEl) {
+          countEl.textContent = pendientes.length > 0 ? `${pendientes.length} pend.` : '';
+          countEl.style.display = pendientes.length > 0 ? 'inline-block' : 'none';
+        }
+        const alertaBox = document.getElementById('fd_alerta_tareas_pendientes');
+        const alertaTxt = document.getElementById('fd_alerta_tareas_texto');
+        if (alertaBox && alertaTxt) {
+          if (pendientes.length > 0) {
+            const primerAsunto = pendientes[0].Asunto || '';
+            alertaTxt.innerHTML = `<strong>Tienes ${pendientes.length} tarea${pendientes.length > 1 ? 's' : ''} pendiente${pendientes.length > 1 ? 's' : ''}</strong> con este donante${primerAsunto ? ': ' + escHtml(primerAsunto) : ''}`;
+            alertaBox.classList.remove('d-none');
+          } else {
+            alertaBox.classList.add('d-none');
+          }
+        }
+
+        const listaMostrar = todasActs
+          .filter(a => fdActTlTab === 'todos' || a.Tipo === fdActTlTab)
+          .slice()
+          .sort((a, b) => {
+            const aComp = a.Estado === 'Completada' ? 1 : 0;
+            const bComp = b.Estado === 'Completada' ? 1 : 0;
+            if (aComp !== bComp) return aComp - bComp;
+            return new Date((b.FechaRegistro || '').replace(' ', 'T')) - new Date((a.FechaRegistro || '').replace(' ', 'T'));
+          });
+
+        if (listaMostrar.length === 0) {
+          const msgVacio = fdActTlTab === 'Llamada'
+            ? 'No hay llamadas registradas con este donante.'
+            : (fdActTlTab === 'Tarea' ? 'No hay tareas agregadas para este donante.' : 'No hay tareas ni llamadas registradas todavía.');
+          body.innerHTML = `
+            <div class="text-center py-3 px-2">
+              <div class="fw-semibold text-dark" style="font-size:13.5px;">${msgVacio}</div>
+              <div class="text-muted" style="font-size:12.5px;">Usa "Nueva Tarea" o "Registrar Llamada" arriba para agregar una.</div>
+            </div>`;
+          return;
+        }
+
+        const hoyStr = new Date().toISOString().split('T')[0];
+        let html = '<div class="d-flex flex-column gap-2">';
+        listaMostrar.forEach(t => {
+          const esLlamada = t.Tipo === 'Llamada';
+          const estado = t.Estado || (esLlamada ? 'Completada' : 'No iniciada');
+          const esCompletada = estado === 'Completada';
+          const esEnCurso = estado === 'En curso';
+          const vencida = !esLlamada && !esCompletada && t.FechaVencimiento && t.FechaVencimiento < hoyStr;
+
+          const fechaLbl = esLlamada
+            ? (t.FechaRegistro ? new Date(t.FechaRegistro.replace(' ', 'T')).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Registrada')
+            : (t.FechaVencimiento ? new Date(t.FechaVencimiento + 'T00:00:00').toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Sin fecha límite');
+
+          let estadoBadgeStyle = 'background:#f3e8ff;color:#721896;border:1px solid #e9d5ff;';
+          let estadoIcon = 'bi-clock';
+          if (esCompletada) {
+            estadoBadgeStyle = 'background:#dcfce7;color:#166534;border:1px solid #bbf7d0;';
+            estadoIcon = 'bi-check-circle-fill';
+          } else if (esEnCurso) {
+            estadoBadgeStyle = 'background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe;';
+            estadoIcon = 'bi-arrow-repeat';
+          }
+
+          html += `
+            <div class="d-flex align-items-start justify-content-between gap-2 p-2 rounded border ${vencida ? 'border-danger bg-danger bg-opacity-10' : 'bg-white'}">
+              <div class="d-flex align-items-start gap-2" style="min-width:0;">
+                <div class="sf-timeline-dot ${esLlamada ? 'sf-dot-llamada' : 'sf-dot-tarea'} mt-1" style="width:26px;height:26px;font-size:12px;">
+                  <i class="bi ${esLlamada ? 'bi-telephone-fill' : 'bi-check2-square'}"></i>
+                </div>
+                <div style="min-width:0;">
+                  <div class="fw-semibold text-dark" style="font-size:13.5px;">${escHtml(t.Asunto)}</div>
+                  ${t.Descripcion ? `<div class="text-muted" style="font-size:12.5px;">${escHtml(t.Descripcion)}</div>` : ''}
+                  <div class="mt-1 d-flex flex-wrap gap-1 align-items-center">
+                    <span class="badge" style="${estadoBadgeStyle}font-size:11.5px;white-space:nowrap;">
+                      <i class="bi ${estadoIcon} me-1"></i>${escHtml(estado)}
+                    </span>
+                    <span class="badge ${vencida ? 'bg-danger' : 'bg-light text-dark border'}" style="font-size:11.5px;white-space:nowrap;">
+                      <i class="bi bi-calendar-event me-1"></i>${esLlamada ? 'Fecha: ' : (vencida ? 'Vencida: ' : 'Vence: ')}${escHtml(fechaLbl)}
+                    </span>
+                    ${t.AsignadoNombre ? `<span class="badge bg-light text-secondary border" style="font-size:11.5px;white-space:nowrap;"><i class="bi bi-person me-1"></i>${escHtml(t.AsignadoNombre)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                ${!esLlamada ? `
+                  <select class="form-select form-select-sm py-1 ps-2 pe-4" style="width:auto;min-width:116px;font-size:12px;" onchange="cambiarEstadoActividadDonante(${t.ID_Actividad}, this.value)" title="Cambiar estado de la tarea">
+                    <option value="No iniciada" ${estado === 'No iniciada' ? 'selected' : ''}>No iniciada</option>
+                    <option value="En curso" ${estado === 'En curso' ? 'selected' : ''}>En curso</option>
+                    <option value="En espera" ${estado === 'En espera' ? 'selected' : ''}>En espera</option>
+                    <option value="Aplazada" ${estado === 'Aplazada' ? 'selected' : ''}>Aplazada</option>
+                    <option value="Completada" ${estado === 'Completada' ? 'selected' : ''}>Completada</option>
+                  </select>
+                ` : ''}
+                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" style="font-size:12px;" onclick="eliminarActividadDonante(${t.ID_Actividad})" title="Eliminar">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>`;
+        });
+        html += '</div>';
+        body.innerHTML = html;
+      }
+
+      function renderizarActividadTimeline() {
+        const container = document.getElementById('fd_act_timeline_container');
+        const filtro = document.getElementById('fd_act_filtro') ? document.getElementById('fd_act_filtro').value : 'todos';
+        if (!container || !fdActData) return;
+
+        const items = [];
+
+        // 1. Correos enviados (donaciones_mensajes)
+        (fdActData.mensajes || []).forEach(m => {
+          items.push({
+            categoria: 'correo',
+            fechaRaw: m.FechaRegistro || '',
+            titulo: m.Asunto || 'Correo enviado',
+            subtitulo: m.TipoMensaje ? `Correo (${m.TipoMensaje})` : 'Correo electrónico',
+            detalle: m.Mensaje || '',
+            extra: m.ArchivoAdjunto ? `Adjunto: ${m.ArchivoAdjunto}` : '',
+            dotClass: 'sf-dot-correo',
+            icon: 'bi-envelope-fill',
+            idActividad: null
+          });
+        });
+
+        // 2. Actividades (Tareas completadas y Llamadas)
+        (fdActData.actividades || []).forEach(a => {
+          if (a.Tipo === 'Tarea' && a.Estado !== 'Completada') return; // Las pendientes están en Próximas y Vencidas
+          const esLlamada = a.Tipo === 'Llamada';
+          items.push({
+            categoria: esLlamada ? 'llamada' : 'tarea',
+            fechaRaw: a.FechaRegistro || '',
+            titulo: a.Asunto || a.Tipo,
+            subtitulo: esLlamada
+              ? 'Llamada registrada'
+              : `Tarea completada${a.AsignadoNombre ? ' • Asignado a: ' + a.AsignadoNombre : ''}`,
+            detalle: a.Descripcion || '',
+            extra: a.FechaVencimiento ? `Fecha: ${a.FechaVencimiento}` : '',
+            dotClass: esLlamada ? 'sf-dot-llamada' : 'sf-dot-tarea',
+            icon: esLlamada ? 'bi-telephone-fill' : 'bi-check-circle-fill',
+            idActividad: a.ID_Actividad
+          });
+        });
+
+        // 3. Donativos recibidos
+        (fdActData.donativos || []).forEach(d => {
+          const monto = Number(d.MontoDonacion || 0);
+          const tituloDon = monto > 0
+            ? `Donativo recibido: $${monto.toLocaleString('es-MX', { minimumFractionDigits: 2 })}`
+            : `Donativo en especie (${d.TipoDonacion || 'Especie'})`;
+          items.push({
+            categoria: 'donativo',
+            fechaRaw: d.FechaDonacion || '',
+            titulo: tituloDon,
+            subtitulo: `Método: ${d.TipoDonacion || 'N/D'}`,
+            detalle: d.DescripcionEspecie || 'Aportación registrada en el padrón de donantes.',
+            extra: '',
+            dotClass: 'sf-dot-donativo',
+            icon: 'bi-cash-coin',
+            idActividad: null
+          });
+        });
+
+        const filtrados = items.filter(it => filtro === 'todos' || it.categoria === filtro);
+        filtrados.sort((a, b) => new Date(b.fechaRaw.replace(' ', 'T')) - new Date(a.fechaRaw.replace(' ', 'T')));
+
+        if (filtrados.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-4 text-muted" style="font-size:13px;">
+              <i class="bi bi-clock-history fs-3 d-block mb-1 opacity-50"></i>
+              No hay registros en la línea de tiempo para este filtro.
+            </div>`;
+          return;
+        }
+
+        const totalItems = filtrados.length;
+        const totalPaginas = Math.max(1, Math.ceil(totalItems / FD_ACT_POR_PAGINA));
+        if (fdActPagina > totalPaginas) fdActPagina = totalPaginas;
+        if (fdActPagina < 1) fdActPagina = 1;
+        const inicio = (fdActPagina - 1) * FD_ACT_POR_PAGINA;
+        const pagItems = filtrados.slice(inicio, inicio + FD_ACT_POR_PAGINA);
+
+        const ahora = new Date();
+        const mesActualKey = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}`;
+        const grupos = {};
+        const ordenGrupos = [];
+
+        pagItems.forEach(it => {
+          const dt = it.fechaRaw ? new Date(it.fechaRaw.replace(' ', 'T')) : new Date();
+          const validDt = isNaN(dt.getTime()) ? new Date() : dt;
+          const key = `${validDt.getFullYear()}-${String(validDt.getMonth() + 1).padStart(2, '0')}`;
+          if (!grupos[key]) {
+            const mesNombre = validDt.toLocaleDateString('es-MX', { month: 'long' });
+            grupos[key] = {
+              key,
+              label: `${mesNombre} • ${validDt.getFullYear()}`,
+              esEsteMes: key === mesActualKey,
+              items: []
+            };
+            ordenGrupos.push(key);
+          }
+          grupos[key].items.push({ ...it, dt: validDt });
+        });
+
+        let html = '';
+        ordenGrupos.forEach((key, gIdx) => {
+          const grp = grupos[key];
+          const grpCollapseId = `sf_grp_${key.replace('-', '_')}`;
+          html += `
+            <div class="mb-2">
+              <div class="sf-act-section-hdr justify-content-between" data-bs-toggle="collapse" data-bs-target="#${grpCollapseId}">
+                <span><i class="bi bi-chevron-down me-1"></i> ${escHtml(grp.label)}</span>
+                ${grp.esEsteMes ? '<span class="text-dark fw-bold" style="font-size:12px;">Este mes</span>' : ''}
+              </div>
+              <div id="${grpCollapseId}" class="collapse show pt-2">
+                <div class="sf-timeline-wrap">`;
+
+          grp.items.forEach((it, idx) => {
+            const itemCollapseId = `sf_item_${gIdx}_${idx}`;
+            const horaStr = it.dt.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+            const fechaCorta = it.dt.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' });
+            const esHoy = it.dt.toDateString() === ahora.toDateString();
+            const tiempoLbl = esHoy ? `${horaStr} | Hoy` : `${fechaCorta} • ${horaStr}`;
+
+            html += `
+              <div class="sf-timeline-item">
+                <div class="sf-timeline-dot ${it.dotClass}">
+                  <i class="bi ${it.icon}"></i>
+                </div>
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div class="flex-grow-1" style="min-width:0;">
+                    <div class="d-flex align-items-center gap-1">
+                      <button type="button" class="btn btn-link p-0 text-decoration-none text-secondary sf-item-toggle" data-bs-toggle="collapse" data-bs-target="#${itemCollapseId}" style="font-size:12px;" title="Ver detalle">
+                        <i class="bi bi-chevron-right"></i>
+                      </button>
+                      <a href="javascript:void(0)" class="fw-semibold text-decoration-none text-truncate" style="color:var(--ges-purple);font-size:14.5px;" data-bs-toggle="collapse" data-bs-target="#${itemCollapseId}">
+                        ${escHtml(it.titulo)}
+                      </a>
+                    </div>
+                    <div class="text-muted ps-3" style="font-size:13px;">${escHtml(it.subtitulo)}</div>
+                    <div id="${itemCollapseId}" class="collapse sf-item-body ps-3 mt-1">
+                      <div class="p-2 rounded bg-light border" style="font-size:13px;white-space:pre-line;">
+                        ${escHtml(it.detalle || 'Sin descripción adicional.')}
+                        ${it.extra ? `<div class="mt-1 text-primary fw-semibold" style="font-size:12px;"><i class="bi bi-paperclip me-1"></i>${escHtml(it.extra)}</div>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <span class="text-muted" style="font-size:12px;white-space:nowrap;">${escHtml(tiempoLbl)}</span>
+                    ${it.idActividad ? `
+                      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" style="font-size:11px;" onclick="eliminarActividadDonante(${it.idActividad})" title="Eliminar actividad">
+                        <i class="bi bi-trash"></i>
+                      </button>` : ''}
+                  </div>
+                </div>
+              </div>`;
+          });
+
+          html += `
+                </div>
+              </div>
+            </div>`;
+        });
+
+        if (totalPaginas > 1) {
+          const fin = Math.min(inicio + pagItems.length, totalItems);
+          let pagHtml = `
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2 mt-2 border-top">
+              <small class="text-muted" style="font-size:.75rem;">Mostrando ${inicio + 1}–${fin} de ${totalItems}</small>
+              <nav aria-label="Paginación de actividad">
+                <ul class="pagination pagination-sm mb-0">
+                  <li class="page-item ${fdActPagina <= 1 ? 'disabled' : ''}">
+                    <button type="button" class="page-link" onclick="cambiarPaginaActividad(${fdActPagina - 1})" aria-label="Anterior">&laquo;</button>
+                  </li>`;
+          for (let p = 1; p <= totalPaginas; p++) {
+            const activo = p === fdActPagina;
+            pagHtml += `
+                  <li class="page-item ${activo ? 'active' : ''}">
+                    <button type="button" class="page-link" style="${activo ? 'background-color:#721896;border-color:#721896;color:#fff;' : 'color:#374151;'}" onclick="cambiarPaginaActividad(${p})">${p}</button>
+                  </li>`;
+          }
+          pagHtml += `
+                  <li class="page-item ${fdActPagina >= totalPaginas ? 'disabled' : ''}">
+                    <button type="button" class="page-link" onclick="cambiarPaginaActividad(${fdActPagina + 1})" aria-label="Siguiente">&raquo;</button>
+                  </li>
+                </ul>
+              </nav>
+            </div>`;
+          html += pagHtml;
+        }
+
+        container.innerHTML = html;
+      }
+
+      function cambiarPaginaActividad(p) {
+        fdActPagina = p;
+        renderizarActividadTimeline();
+      }
+
+      function toggleAmpliarTodoActividad() {
+        fdActTodoAmpliado = !fdActTodoAmpliado;
+        const lbl = document.getElementById('fd_act_ampliar_lbl');
+        if (lbl) lbl.textContent = fdActTodoAmpliado ? 'Contraer todo' : 'Ampliar todo';
+
+        document.querySelectorAll('#fd_act_timeline_container .sf-item-body').forEach(el => {
+          const inst = bootstrap.Collapse.getOrCreateInstance(el, { toggle: false });
+          if (fdActTodoAmpliado) inst.show();
+          else inst.hide();
+        });
+      }
+
       function confirmarEliminar(id, nombre) {
         Swal.fire({
           title: '¿Eliminar donante?',
@@ -982,6 +1900,16 @@ try {
         Swal.fire({ icon: 'success', title: '¡Correo Enviado!', text: 'El mensaje fue enviado exitosamente.', timer: 2500, showConfirmButton: false });
       } else if (urlParams.get('status') === 'error') {
         Swal.fire({ icon: 'error', title: 'Error', text: urlParams.get('msg') || 'Ocurrió un error en la operación.' });
+      }
+
+      // Abrir ficha automáticamente si viene desde una tarea del panel principal
+      const verDonanteParam = urlParams.get('ver_donante');
+      if (verDonanteParam && /^\d+$/.test(verDonanteParam)) {
+        verFichaDonante(parseInt(verDonanteParam, 10));
+        if (urlParams.get('tab') === 'actividad') {
+          const tabActBtn = document.getElementById('tab-ficha-actividad');
+          if (tabActBtn) bootstrap.Tab.getOrCreateInstance(tabActBtn).show();
+        }
       }
     </script>
   </body>

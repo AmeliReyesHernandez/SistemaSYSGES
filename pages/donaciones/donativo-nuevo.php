@@ -47,6 +47,7 @@ if ($idDonantePre) {
     <link href="../../assets/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="../dashboard.css" rel="stylesheet">
+    <link href="sf-forms.css" rel="stylesheet">
 
     <style>
       .bi {
@@ -162,7 +163,7 @@ if ($idDonantePre) {
 
       <!-- Formulario de Donación -->
       <div class="row justify-content-center">
-        <div class="col-lg-8">
+        <div class="col-lg-11 col-xl-10">
           <div class="card-sf">
             <div class="card-sf-header">
               <span><i class="bi bi-cash-coin me-2 text-success"></i> Datos de la Aportación Económica</span>

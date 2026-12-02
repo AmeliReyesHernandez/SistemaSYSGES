@@ -53,7 +53,7 @@ function registrarMensajeEnHistorial($conn, $idDonante, $nombreDestino, $emailDe
 /**
  * Función centralizada para enviar correos electrónicos institucionales vía SMTP
  */
-function enviarCorreoInstitucional($emailDestino, $nombreDestino, $asunto, $mensajeTexto, $tipoMensaje = 'Manual', $idDonante = null, $rutaAdjunto = null, $nombreAdjunto = null, $adjuntosExtra = []) {
+function enviarCorreo($emailDestino, $nombreDestino, $asunto, $mensajeTexto, $tipoMensaje = 'Manual', $idDonante = null, $rutaAdjunto = null, $nombreAdjunto = null, $adjuntosExtra = []) {
     global $conn;
 
     if (empty($emailDestino) || !filter_var($emailDestino, FILTER_VALIDATE_EMAIL)) {

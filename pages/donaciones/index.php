@@ -81,6 +81,25 @@ try {
     ");
     $todosDonantes = $stmtTodosDonantes ? $stmtTodosDonantes->fetchAll(PDO::FETCH_ASSOC) : [];
 
+    // Tareas pendientes asignadas al usuario actual
+    $tareasPendientesUsuario = [];
+    $uidActual = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0;
+    try {
+        $stmtTareasPend = $conn->prepare("
+            SELECT a.ID_Actividad, a.ID_Donante, a.Asunto, a.Descripcion, a.FechaVencimiento, a.Estado,
+                   TRIM(CONCAT(d.Nombre, ' ', d.ApellidoPaterno, ' ', COALESCE(d.ApellidoMaterno, ''))) AS NombreDonante
+            FROM donaciones_actividades a
+            INNER JOIN donantes d ON a.ID_Donante = d.ID_Donante
+            WHERE a.Tipo = 'Tarea'
+              AND a.Estado <> 'Completada'
+              AND (a.AsignadoA = :uid OR (a.AsignadoA IS NULL AND a.ID_Usuario = :uid))
+            ORDER BY (a.FechaVencimiento IS NULL) ASC, a.FechaVencimiento ASC, a.ID_Actividad DESC
+            LIMIT 12
+        ");
+        $stmtTareasPend->execute([':uid' => $uidActual]);
+        $tareasPendientesUsuario = $stmtTareasPend->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $ignore) {}
+
 } catch (PDOException $e) {
     $totalRecaudado = 0;
     $totalDonantes = 0;
@@ -91,6 +110,7 @@ try {
     $cumplesHoy = [];
     $cumplesMes = [];
     $todosDonantes = [];
+    $tareasPendientesUsuario = [];
 }
 ?>
 <!doctype html>
@@ -109,6 +129,7 @@ try {
     
     <!-- Custom styles for this template -->
     <link href="../dashboard.css" rel="stylesheet">
+    <link href="sf-views.css" rel="stylesheet">
 
     <style>
       .bi {
@@ -621,11 +642,11 @@ try {
           <div class="card kpi-card bg-white p-3 h-100">
             <div class="d-flex align-items-center justify-content-between">
               <div>
-                <span class="text-muted small fw-semibold text-uppercase">Total Recaudado</span>
-                <h3 class="fw-bold text-success mb-0 mt-1">$<?= number_format($totalRecaudado, 2) ?></h3>
+                <span class="text-muted small fw-semibold text-uppercase" style="font-size:.72rem;letter-spacing:.03em;color:#706e6b !important;">Total Recaudado</span>
+                <h3 class="fw-bold text-dark mb-0 mt-1">$<?= number_format($totalRecaudado, 2) ?></h3>
                 <small class="text-muted">Fondo acumulado</small>
               </div>
-              <div class="rounded-circle bg-success-subtle p-3 text-success fs-4 d-flex align-items-center justify-content-center" style="width:52px; height:52px;">
+              <div class="p-2 fs-4 d-flex align-items-center justify-content-center" style="width:44px; height:44px; border-radius:8px; background:#eef6ee; color:#2e844a;">
                 <i class="bi bi-cash-coin"></i>
               </div>
             </div>
@@ -636,11 +657,11 @@ try {
           <div class="card kpi-card bg-white p-3 h-100">
             <div class="d-flex align-items-center justify-content-between">
               <div>
-                <span class="text-muted small fw-semibold text-uppercase">Total Donantes</span>
+                <span class="text-muted small fw-semibold text-uppercase" style="font-size:.72rem;letter-spacing:.03em;color:#706e6b !important;">Total Donantes</span>
                 <h3 class="fw-bold text-dark mb-0 mt-1"><?= $totalDonantes ?></h3>
                 <small class="text-muted">Personas e instituciones</small>
               </div>
-              <div class="rounded-circle bg-primary-subtle p-3 text-primary fs-4 d-flex align-items-center justify-content-center" style="width:52px; height:52px;">
+              <div class="p-2 fs-4 d-flex align-items-center justify-content-center" style="width:44px; height:44px; border-radius:8px; background:#eff6ff; color:#0176d3;">
                 <i class="bi bi-people-fill"></i>
               </div>
             </div>
@@ -651,11 +672,11 @@ try {
           <div class="card kpi-card bg-white p-3 h-100">
             <div class="d-flex align-items-center justify-content-between">
               <div>
-                <span class="text-muted small fw-semibold text-uppercase">Aportaciones</span>
-                <h3 class="fw-bold text-purple mb-0 mt-1" style="color:#721896;"><?= $totalDonativos ?></h3>
+                <span class="text-muted small fw-semibold text-uppercase" style="font-size:.72rem;letter-spacing:.03em;color:#706e6b !important;">Aportaciones</span>
+                <h3 class="fw-bold text-dark mb-0 mt-1"><?= $totalDonativos ?></h3>
                 <small class="text-muted">Donativos registrados</small>
               </div>
-              <div class="rounded-circle p-3 fs-4 d-flex align-items-center justify-content-center" style="background:#f3e8ff; color:#721896; width:52px; height:52px;">
+              <div class="p-2 fs-4 d-flex align-items-center justify-content-center" style="width:44px; height:44px; border-radius:8px; background:#f3e8ff; color:#721896;">
                 <i class="bi bi-piggy-bank-fill"></i>
               </div>
             </div>
@@ -667,14 +688,73 @@ try {
       <!-- Fila principal de 3 columnas estilo Salesforce -->
       <div class="row g-4">
         
-        <!-- Columna 1: Donantes Recientes y Donaciones Clave -->
+        <!-- Columna 1: Mis Tareas Pendientes y Donantes Recientes -->
         <div class="col-lg-4">
-          
+
+          <!-- Tarjeta Mis Tareas Pendientes (por usuario) -->
+          <div class="card-sf mb-4">
+            <div class="card-sf-header d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-list-check me-2"></i> Mis Tareas Pendientes</span>
+              <span class="badge rounded-pill" id="dash_tareas_count" style="background:#f3e8ff;color:#721896;font-size:.72rem;">
+                <?= count($tareasPendientesUsuario) ?>
+              </span>
+            </div>
+            <div class="card-body p-0" id="dash_tareas_body" style="max-height: 360px; overflow-y: auto;">
+              <?php if (empty($tareasPendientesUsuario)): ?>
+                <div class="text-center py-4 px-3 text-muted small" id="dash_tareas_empty">
+                  <i class="bi bi-check2-circle fs-4 d-block mb-1 opacity-50"></i>
+                  No tienes tareas pendientes por realizar.
+                </div>
+              <?php else: ?>
+                <ul class="list-group list-group-flush" id="dash_tareas_lista">
+                  <?php
+                    $hoyDash = date('Y-m-d');
+                    foreach ($tareasPendientesUsuario as $t):
+                      $fv = $t['FechaVencimiento'] ?? '';
+                      $esVencida = ($fv !== '' && $fv < $hoyDash);
+                      $esHoy = ($fv !== '' && $fv === $hoyDash);
+                      $fvLbl = $fv !== '' ? date('d/m/Y', strtotime($fv)) : 'Sin fecha';
+                  ?>
+                    <li class="list-group-item py-2 px-3 dash-tarea-item" data-id="<?= (int)$t['ID_Actividad'] ?>">
+                      <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div style="min-width:0;">
+                          <div class="fw-semibold text-dark text-truncate" style="font-size:.94rem;" title="<?= htmlspecialchars($t['Asunto']) ?>">
+                            <?= htmlspecialchars($t['Asunto']) ?>
+                          </div>
+                          <div class="text-muted text-truncate" style="font-size:.86rem;">
+                            <i class="bi bi-person me-1"></i>
+                            <a href="donantes.php?ver_donante=<?= (int)$t['ID_Donante'] ?>&tab=actividad" class="text-decoration-none fw-semibold" style="color:#721896;">
+                              <?= htmlspecialchars($t['NombreDonante']) ?>
+                            </a>
+                          </div>
+                          <?php if (!empty($t['Descripcion'])): ?>
+                            <div class="text-muted text-truncate" style="font-size:.84rem;"><?= htmlspecialchars($t['Descripcion']) ?></div>
+                          <?php endif; ?>
+                          <div class="d-flex flex-wrap gap-1 mt-1">
+                            <span class="badge <?= $esVencida ? 'bg-danger' : ($esHoy ? 'bg-warning text-dark' : 'bg-light text-secondary border') ?>" style="font-size:.76rem;white-space:nowrap;">
+                              <i class="bi bi-calendar-event me-1"></i><?= $esVencida ? 'Vencida: ' : ($esHoy ? 'Hoy: ' : 'Vence: ') ?><?= $fvLbl ?>
+                            </span>
+                            <span class="badge border" style="background:#f8fafc;color:#4b5563;font-size:.76rem;white-space:nowrap;">
+                              <?= htmlspecialchars($t['Estado'] ?: 'No iniciada') ?>
+                            </span>
+                          </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 flex-shrink-0" style="font-size:.82rem;" onclick="completarTareaDashboard(<?= (int)$t['ID_Actividad'] ?>, this)" title="Marcar como completada">
+                          <i class="bi bi-check2"></i>
+                        </button>
+                      </div>
+                    </li>
+                  <?php endforeach; ?>
+                </ul>
+              <?php endif; ?>
+            </div>
+          </div>
+
           <!-- Tarjeta Donantes Recientes -->
           <div class="card-sf">
             <div class="card-sf-header">
-              <span><i class="bi bi-person-lines-fill me-2 text-primary"></i> Donantes Recientes</span>
-              <a href="donantes.php" class="btn btn-sm btn-link text-decoration-none p-0">Ver todos</a>
+              <span><i class="bi bi-person-lines-fill me-2"></i> Donantes Recientes</span>
+              <a href="donantes.php" class="btn btn-sm btn-link text-decoration-none p-0 fw-semibold" style="color:#721896;font-size:.88rem;">Ver todos</a>
             </div>
             <div class="card-body p-0">
               <ul class="list-group list-group-flush">
@@ -682,18 +762,18 @@ try {
                   <li class="list-group-item text-center py-4 text-muted">No hay donantes registrados aún.</li>
                 <?php else: ?>
                   <?php foreach ($donantesRecientes as $donante): ?>
-                    <li class="list-group-item d-flex align-items-center justify-content-between py-3">
+                    <li class="list-group-item d-flex align-items-center justify-content-between py-2 px-3">
                       <div class="d-flex align-items-center gap-3">
-                        <div class="avatar-circle" style="background:#8e3ec0;">
+                        <div class="avatar-circle" style="width:38px;height:38px;font-size:.92rem;background:#f3e8ff;color:#721896;">
                           <?= strtoupper(substr($donante['NombreCompleto'] ?? 'D', 0, 1)) ?>
                         </div>
                         <div>
-                          <div class="fw-semibold text-dark"><?= htmlspecialchars($donante['NombreCompleto']) ?></div>
-                          <small class="text-muted"><i class="bi bi-envelope me-1"></i><?= htmlspecialchars($donante['Email'] ?: 'Sin correo') ?></small>
+                          <div class="fw-semibold text-dark" style="font-size:.95rem;"><?= htmlspecialchars($donante['NombreCompleto']) ?></div>
+                          <div style="font-size:.86rem;color:#475569;"><i class="bi bi-envelope me-1"></i><?= htmlspecialchars($donante['Email'] ?: 'Sin correo') ?></div>
                         </div>
                       </div>
-                      <button class="btn btn-sm btn-outline-secondary" onclick="prepararCorreo('<?= htmlspecialchars(addslashes($donante['NombreCompleto'])) ?>', '<?= htmlspecialchars(addslashes($donante['Email'])) ?>', <?= $donante['ID_Donante'] ?>)">
-                        <i class="bi bi-send-fill"></i>
+                      <button class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="prepararCorreo('<?= htmlspecialchars(addslashes($donante['NombreCompleto'])) ?>', '<?= htmlspecialchars(addslashes($donante['Email'])) ?>', <?= $donante['ID_Donante'] ?>)" title="Enviar correo">
+                        <i class="bi bi-send"></i>
                       </button>
                     </li>
                   <?php endforeach; ?>
@@ -721,24 +801,23 @@ try {
               <?php if (!empty($cumplesHoy)): ?>
                 <?php foreach ($cumplesHoy as $cumpleHoy): ?>
                   <?php $felicitadoHoy = !empty($cumpleHoy['UltimoCumpleEnviado']) && ((int)date('Y', strtotime($cumpleHoy['UltimoCumpleEnviado'])) === $anioHoyTop); ?>
-                  <div class="alert alert-warning d-flex align-items-center justify-content-between p-3 mb-2 border-0 shadow-sm" style="border-radius:10px; background:#fff8e6;">
-                    <div class="d-flex align-items-center gap-3">
-                      <div class="d-flex align-items-center justify-content-center bg-danger-subtle text-danger rounded-circle" style="width: 44px; height: 44px; min-width: 44px;">
-                        <i class="bi bi-gift-fill text-danger" style="font-size: 1.4rem; line-height: 1; display: flex; align-items: center; justify-content: center;"></i>
+                  <div class="d-flex align-items-center justify-content-between p-2 px-3 mb-2 rounded border" style="background:#fffafa; border-color:#f3d5dc !important; border-left:3px solid #be123c !important;">
+                    <div class="d-flex align-items-center gap-2" style="min-width:0;">
+                      <div class="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0" style="width: 36px; height: 36px; background:#ffe4e6; color:#be123c;">
+                        <i class="bi bi-gift-fill" style="font-size: 1rem; line-height: 1;"></i>
                       </div>
-                      <div>
-                        <strong class="d-block text-dark">¡Hoy es cumpleaños de <?= htmlspecialchars($cumpleHoy['NombreCompleto']) ?>!</strong>
-                        <small class="text-muted"><?= htmlspecialchars($cumpleHoy['Email'] ?: 'Donante solidario(a)') ?></small>
+                      <div style="min-width:0;">
+                        <strong class="d-block text-dark text-truncate" style="font-size:.92rem;">¡Hoy es cumpleaños de <?= htmlspecialchars($cumpleHoy['NombreCompleto']) ?>!</strong>
+                        <span class="d-block text-truncate" style="font-size:.84rem;color:#475569;"><?= htmlspecialchars($cumpleHoy['Email'] ?: 'Donante solidario(a)') ?></span>
                       </div>
                     </div>
                     <?php if ($felicitadoHoy): ?>
-                      <span class="badge bg-danger text-white fw-semibold px-3 py-2 flex-shrink-0 d-inline-flex flex-column align-items-center justify-content-center" style="border-radius: .375rem; font-size: .875rem; line-height: 1.35;">
-                        <i class="bi bi-gift-fill mb-1"></i>
-                        <span>Felicitad@</span>
+                      <span class="badge rounded-pill px-2 py-1 flex-shrink-0" style="background:#ffe4e6; color:#be123c; border:1px solid #fecdd3; font-size:.8rem; font-weight:600;">
+                        <i class="bi bi-gift-fill me-1"></i>Felicitad@
                       </span>
                     <?php else: ?>
-                      <button class="btn btn-sm btn-danger fw-semibold px-3 flex-shrink-0" onclick="enviarTarjetaCumple('<?= htmlspecialchars(addslashes($cumpleHoy['Nombre'])) ?>', '<?= htmlspecialchars(addslashes($cumpleHoy['Email'])) ?>', <?= $cumpleHoy['ID_Donante'] ?>)">
-                        <i class="bi bi-gift-fill me-1"></i> Felicitar
+                      <button class="btn btn-sm fw-semibold px-2 py-1 flex-shrink-0 text-white" style="background:#be123c; border:1px solid #be123c; border-radius:6px; font-size:.82rem;" onclick="enviarTarjetaCumple('<?= htmlspecialchars(addslashes($cumpleHoy['Nombre'])) ?>', '<?= htmlspecialchars(addslashes($cumpleHoy['Email'])) ?>', <?= $cumpleHoy['ID_Donante'] ?>)">
+                        <i class="bi bi-gift-fill me-1"></i>Felicitar
                       </button>
                     <?php endif; ?>
                   </div>
@@ -748,7 +827,7 @@ try {
                   <div class="d-flex align-items-center justify-content-center bg-light text-secondary rounded-circle" style="width: 40px; height: 40px; min-width: 40px;">
                     <i class="bi bi-calendar-check fs-5"></i>
                   </div>
-                  <div class="small text-muted">
+                  <div class="text-muted" style="font-size:.88rem;">
                     Hoy no hay cumpleaños de donantes registrados. ¡Revisa la lista de próximos días!
                   </div>
                 </div>
@@ -779,25 +858,25 @@ try {
               ?>
               <!-- Menú de cumpleaños del mes: Próximos / Anteriores -->
               <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
-                <h6 class="text-muted small fw-bold text-uppercase mb-0">Cumpleaños de <?= $mesActualNombre ?></h6>
+                <h6 class="text-muted fw-bold text-uppercase mb-0" style="font-size:.78rem;letter-spacing:.04em;">Cumpleaños de <?= $mesActualNombre ?></h6>
                 <?php if ($pendientesMes > 0): ?>
-                  <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                  <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" style="font-size:.78rem;">
                     <i class="bi bi-exclamation-circle me-1"></i><?= $pendientesMes ?> <?= $pendientesMes === 1 ? 'pendiente' : 'pendientes' ?>
                   </span>
                 <?php endif; ?>
               </div>
 
-              <ul class="nav nav-pills nav-fill p-1 rounded-3 mb-2" style="background:#f3f0f7; font-size:.8rem;" role="tablist">
+              <ul class="nav nav-pills nav-fill p-1 rounded mb-2" style="background:#f3f4f6; font-size:.84rem;" role="tablist">
                 <li class="nav-item" role="presentation">
-                  <button class="nav-link active py-1 px-2 fw-semibold" id="tab-cumples-proximos" data-bs-toggle="pill" data-bs-target="#pane-cumples-proximos" type="button" role="tab" style="border-radius:.4rem;">
+                  <button class="nav-link active py-1 px-2 fw-semibold" id="tab-cumples-proximos" data-bs-toggle="pill" data-bs-target="#pane-cumples-proximos" type="button" role="tab" style="border-radius:.35rem;font-size:.84rem;">
                     <i class="bi bi-calendar-event me-1"></i>Próximos (<?= count($cumplesProximosMes) ?>)
                   </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                  <button class="nav-link py-1 px-2 fw-semibold" id="tab-cumples-anteriores" data-bs-toggle="pill" data-bs-target="#pane-cumples-anteriores" type="button" role="tab" style="border-radius:.4rem;">
+                  <button class="nav-link py-1 px-2 fw-semibold" id="tab-cumples-anteriores" data-bs-toggle="pill" data-bs-target="#pane-cumples-anteriores" type="button" role="tab" style="border-radius:.35rem;font-size:.84rem;">
                     <i class="bi bi-clock-history me-1"></i>Anteriores (<?= count($cumplesAnterioresMes) ?>)
                     <?php if ($pendientesMes > 0): ?>
-                      <span class="badge bg-warning text-dark ms-1" style="font-size:.65rem;"><?= $pendientesMes ?></span>
+                      <span class="badge bg-warning text-dark ms-1" style="font-size:.74rem;"><?= $pendientesMes ?></span>
                     <?php endif; ?>
                   </button>
                 </li>
@@ -806,9 +885,9 @@ try {
               <div class="tab-content">
                 <!-- Pestaña 1: Hoy y Próximos del mes -->
                 <div class="tab-pane fade show active" id="pane-cumples-proximos" role="tabpanel">
-                  <div class="list-group list-group-flush" style="max-height: 240px; overflow-y: auto;">
+                  <div class="list-group list-group-flush" style="max-height: 260px; overflow-y: auto;">
                     <?php if (empty($cumplesProximosMes)): ?>
-                      <div class="text-muted small py-3 text-center">No hay cumpleaños próximos en <?= $mesActualNombre ?>.</div>
+                      <div class="text-muted py-3 text-center" style="font-size:.86rem;">No hay cumpleaños próximos en <?= $mesActualNombre ?>.</div>
                     <?php else: ?>
                       <?php foreach ($cumplesProximosMes as $cm): ?>
                         <?php
@@ -818,29 +897,29 @@ try {
                         ?>
                         <div class="list-group-item d-flex justify-content-between align-items-center px-1 py-2">
                           <div class="me-2">
-                            <span class="fw-semibold text-dark"><?= htmlspecialchars($cm['NombreCompleto']) ?></span>
+                            <span class="fw-semibold text-dark" style="font-size:.92rem;"><?= htmlspecialchars($cm['NombreCompleto']) ?></span>
                             <?php if ($yaEnviadoAnio): ?>
-                              <span class="badge bg-success-subtle text-success ms-1" style="font-size:.68rem;"><i class="bi bi-check-circle-fill me-1"></i>Enviado</span>
+                              <span class="badge rounded-pill ms-1" style="background:#eef6ee;color:#2e844a;font-size:.76rem;"><i class="bi bi-check-circle-fill me-1"></i>Enviado</span>
                             <?php elseif ($esHoy): ?>
-                              <span class="badge bg-danger-subtle text-danger ms-1" style="font-size:.68rem;">¡Hoy!</span>
+                              <span class="badge rounded-pill ms-1" style="background:#ffe4e6;color:#be123c;font-size:.76rem;">¡Hoy!</span>
                             <?php endif; ?>
                             <br>
-                            <small class="text-muted">
+                            <span style="font-size:.84rem;color:#475569;">
                               <?php if ($esHoy): ?>
                                 Cumple hoy (<?= date('d/m', strtotime($cm['FechaNacimiento'])) ?>)
                               <?php else: ?>
                                 Cumple el <?= date('d/m', strtotime($cm['FechaNacimiento'])) ?> (en <?= $cm['DiasRestantes'] ?> <?= $cm['DiasRestantes'] == 1 ? 'día' : 'días' ?>)
                               <?php endif; ?>
-                            </small>
+                            </span>
                           </div>
                           <?php if ($yaEnviadoAnio): ?>
-                            <a href="tarjeta-cumpleanos.php?id=<?= $cm['ID_Donante'] ?>" target="_blank" class="btn btn-sm btn-outline-purple flex-shrink-0" title="Ver tarjeta PDF enviada">
-                              <i class="bi bi-envelope-paper-heart-fill me-1"></i>Ver Tarjeta
+                            <a href="tarjeta-cumpleanos.php?id=<?= $cm['ID_Donante'] ?>" target="_blank" class="btn btn-sm btn-outline-purple flex-shrink-0 py-1 px-2" style="font-size:.82rem;" title="Ver tarjeta PDF enviada">
+                              <i class="bi bi-envelope-paper-heart me-1"></i>Ver Tarjeta
                             </a>
                           <?php else: ?>
-                            <button class="btn btn-sm btn-outline-purple flex-shrink-0"
+                            <button class="btn btn-sm btn-outline-purple flex-shrink-0 py-1 px-2" style="font-size:.82rem;"
                                     onclick="enviarTarjetaCumple('<?= htmlspecialchars(addslashes($cm['Nombre'])) ?>', '<?= htmlspecialchars(addslashes($cm['Email'])) ?>', <?= $cm['ID_Donante'] ?>)">
-                              <i class="bi bi-envelope-paper-heart-fill me-1"></i>Tarjeta
+                              <i class="bi bi-envelope-paper-heart me-1"></i>Tarjeta
                             </button>
                           <?php endif; ?>
                         </div>
@@ -851,36 +930,36 @@ try {
 
                 <!-- Pestaña 2: Anteriores del mes -->
                 <div class="tab-pane fade" id="pane-cumples-anteriores" role="tabpanel">
-                  <div class="list-group list-group-flush" style="max-height: 240px; overflow-y: auto;">
+                  <div class="list-group list-group-flush" style="max-height: 260px; overflow-y: auto;">
                     <?php if (empty($cumplesAnterioresMes)): ?>
-                      <div class="text-muted small py-3 text-center">No hay cumpleaños anteriores en <?= $mesActualNombre ?>.</div>
+                      <div class="text-muted py-3 text-center" style="font-size:.86rem;">No hay cumpleaños anteriores en <?= $mesActualNombre ?>.</div>
                     <?php else: ?>
                       <?php foreach ($cumplesAnterioresMes as $cm): ?>
                         <?php
                           $yaEnviadoAnio = !empty($cm['UltimoCumpleEnviado']) && ((int)date('Y', strtotime($cm['UltimoCumpleEnviado'])) === $anioHoy);
                         ?>
-                        <div class="list-group-item d-flex justify-content-between align-items-center px-1 py-2 <?= !$yaEnviadoAnio ? 'bg-warning-subtle bg-opacity-25 rounded' : '' ?>">
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-1 py-2 <?= !$yaEnviadoAnio ? 'bg-light rounded' : '' ?>">
                           <div class="me-2">
-                            <span class="fw-semibold text-dark"><?= htmlspecialchars($cm['NombreCompleto']) ?></span>
+                            <span class="fw-semibold text-dark" style="font-size:.92rem;"><?= htmlspecialchars($cm['NombreCompleto']) ?></span>
                             <?php if ($yaEnviadoAnio): ?>
-                              <span class="badge bg-success-subtle text-success ms-1" style="font-size:.68rem;"><i class="bi bi-check-circle-fill me-1"></i>Enviado</span>
+                              <span class="badge rounded-pill ms-1" style="background:#eef6ee;color:#2e844a;font-size:.76rem;"><i class="bi bi-check-circle-fill me-1"></i>Enviado</span>
                             <?php else: ?>
-                              <span class="badge bg-warning text-dark ms-1" style="font-size:.68rem;">Pendiente</span>
+                              <span class="badge bg-warning-subtle text-warning-emphasis border ms-1" style="font-size:.76rem;">Pendiente</span>
                             <?php endif; ?>
                             <br>
-                            <small class="text-muted">
+                            <span style="font-size:.84rem;color:#475569;">
                               Cumplió el <?= date('d/m', strtotime($cm['FechaNacimiento'])) ?>
                               <?= !$yaEnviadoAnio ? '— Sin enviar aún' : '' ?>
-                            </small>
+                            </span>
                           </div>
                           <?php if ($yaEnviadoAnio): ?>
-                            <a href="tarjeta-cumpleanos.php?id=<?= $cm['ID_Donante'] ?>" target="_blank" class="btn btn-sm btn-outline-purple flex-shrink-0" title="Ver tarjeta PDF enviada">
-                              <i class="bi bi-envelope-paper-heart-fill me-1"></i>Ver Tarjeta
+                            <a href="tarjeta-cumpleanos.php?id=<?= $cm['ID_Donante'] ?>" target="_blank" class="btn btn-sm btn-outline-purple flex-shrink-0 py-1 px-2" style="font-size:.82rem;" title="Ver tarjeta PDF enviada">
+                              <i class="bi bi-envelope-paper-heart me-1"></i>Ver Tarjeta
                             </a>
                           <?php else: ?>
-                            <button class="btn btn-sm btn-warning fw-semibold flex-shrink-0"
+                            <button class="btn btn-sm btn-purple fw-semibold flex-shrink-0 py-1 px-2" style="font-size:.82rem;"
                                     onclick="enviarTarjetaCumple('<?= htmlspecialchars(addslashes($cm['Nombre'])) ?>', '<?= htmlspecialchars(addslashes($cm['Email'])) ?>', <?= $cm['ID_Donante'] ?>)">
-                              <i class="bi bi-envelope-paper-heart-fill me-1"></i>Enviar ahora
+                              <i class="bi bi-envelope-paper-heart me-1"></i>Enviar ahora
                             </button>
                           <?php endif; ?>
                         </div>
@@ -893,11 +972,11 @@ try {
             </div>
           </div>
 
-          <!-- Historial de Donaciones Recientes -->
+              <!-- Historial de Donaciones Recientes -->
           <div class="card-sf">
             <div class="card-sf-header">
-              <span><i class="bi bi-clock-history me-2 text-purple"></i> Últimos Donativos Ingresados</span>
-              <a href="donativos.php" class="btn btn-sm btn-link text-decoration-none p-0">Ver listado</a>
+              <span><i class="bi bi-clock-history me-2"></i> Últimos Donativos Ingresados</span>
+              <a href="donativos.php" class="btn btn-sm btn-link text-decoration-none p-0 fw-semibold" style="color:#721896;font-size:.8rem;">Ver listado</a>
             </div>
             <div class="card-body p-0">
               <div class="table-responsive">
@@ -925,12 +1004,12 @@ try {
                               $esEspecieRec = ($donacion['TipoDonacion'] === 'En Especie' || $donacion['TipoDonacion'] === 'Bienes / Mobiliario' || (float)$donacion['MontoDonacion'] <= 0);
                             ?>
                             <?php if (!$esEspecieRec && (float)$donacion['MontoDonacion'] > 0): ?>
-                              <span class="badge bg-success-subtle text-success fs-6 fw-bold">
+                              <span class="fw-bold text-dark">
                                 $<?= number_format((float)$donacion['MontoDonacion'], 2) ?>
                               </span>
                             <?php else: ?>
                               <span class="text-secondary small fw-semibold" title="<?= htmlspecialchars($donacion['DescripcionEspecie'] ?? '') ?>">
-                                <i class="bi bi-box-seam me-1 text-purple"></i><?= htmlspecialchars($donacion['DescripcionEspecie'] ? (mb_strlen($donacion['DescripcionEspecie']) > 25 ? mb_substr($donacion['DescripcionEspecie'], 0, 22) . '...' : $donacion['DescripcionEspecie']) : 'En especie') ?>
+                                <i class="bi bi-box-seam me-1"></i><?= htmlspecialchars($donacion['DescripcionEspecie'] ? (mb_strlen($donacion['DescripcionEspecie']) > 25 ? mb_substr($donacion['DescripcionEspecie'], 0, 22) . '...' : $donacion['DescripcionEspecie']) : 'En especie') ?>
                               </span>
                             <?php endif; ?>
                           </td>
@@ -1503,6 +1582,32 @@ try {
             </tr>
           `;
         }).join('');
+      }
+      function completarTareaDashboard(idActividad, btn) {
+        if (btn) btn.disabled = true;
+        const fd = new FormData();
+        fd.append('accion', 'completar');
+        fd.append('id_actividad', idActividad);
+        fetch('acciones/actividad-donante.php', { method: 'POST', body: fd })
+          .then(r => r.json())
+          .then(res => {
+            if (!res.success) {
+              if (btn) btn.disabled = false;
+              return;
+            }
+            const item = btn ? btn.closest('.dash-tarea-item') : null;
+            if (item) item.remove();
+            const restantes = document.querySelectorAll('#dash_tareas_lista .dash-tarea-item').length;
+            const badge = document.getElementById('dash_tareas_count');
+            if (badge) badge.textContent = restantes;
+            if (restantes === 0) {
+              const body = document.getElementById('dash_tareas_body');
+              if (body) {
+                body.innerHTML = `<div class="text-center py-4 px-3 text-muted small"><i class="bi bi-check2-circle fs-4 d-block mb-1 opacity-50"></i>No tienes tareas pendientes por realizar.</div>`;
+              }
+            }
+          })
+          .catch(() => { if (btn) btn.disabled = false; });
       }
     </script>
   </body>

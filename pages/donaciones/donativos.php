@@ -95,6 +95,7 @@ try {
     <link href="../../assets/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="../dashboard.css" rel="stylesheet">
+    <link href="sf-views.css" rel="stylesheet">
 
     <style>
       .bi {

@@ -3,33 +3,61 @@ $returnUrlCorreo = $returnUrlCorreo ?? '../mensajes.php';
 ?>
 <style>
   .compose-section {
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid #f0e8f7;
+    padding: .95rem 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+    background: #ffffff;
   }
   .compose-section-label {
-    font-size: .72rem;
+    font-size: .74rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: .05em;
-    color: #721896;
-    margin-bottom: .55rem;
+    letter-spacing: .04em;
+    color: #4b5563;
+    margin-bottom: .5rem;
     display: flex;
     align-items: center;
-    gap: .35rem;
+    gap: .4rem;
+  }
+  .compose-section-label i {
+    color: #706e6b;
+  }
+  #modalEnviarCorreo .form-control,
+  #modalEnviarCorreo .form-select {
+    border-color: #d1d5db;
+    border-radius: 6px;
+    font-size: .88rem;
+    color: #181818;
+  }
+  #modalEnviarCorreo .form-control:focus,
+  #modalEnviarCorreo .form-select:focus {
+    border-color: #721896;
+    box-shadow: 0 0 0 2px rgba(114, 24, 150, 0.12);
   }
   #modalEnviarCorreo .btn-plantilla {
     background: #fff;
-    border: 1.5px solid #d1d5db;
-    border-radius: 2rem;
-    padding: 4px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 5px 14px;
     font-size: .8rem;
     font-weight: 600;
     cursor: pointer;
     color: #374151;
     transition: all .15s;
   }
-  #modalEnviarCorreo .btn-plantilla:hover { border-color: #721896; color: #721896; }
+  #modalEnviarCorreo .btn-plantilla:hover { border-color: #9ca3af; background: #f3f4f6; color: #111827; }
   #modalEnviarCorreo .btn-plantilla.active { background: #721896; color: #fff; border-color: #721896; }
+  #modalEnviarCorreo .sf-correo-btn-sec {
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    color: #374151;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  #modalEnviarCorreo .sf-correo-btn-sec:hover {
+    background: #f3f4f6;
+    border-color: #9ca3af;
+    color: #111827;
+  }
   #modalEnviarCorreo .ac-wrap { position: relative; }
   #ac_dropdown_msg {
     display: none;
@@ -38,9 +66,9 @@ $returnUrlCorreo = $returnUrlCorreo ?? '../mensajes.php';
     left: 0;
     right: 0;
     background: #fff;
-    border: 1px solid #d8b4fe;
+    border: 1px solid #d1d5db;
     border-radius: .5rem;
-    box-shadow: 0 8px 24px rgba(114, 24, 150, .14);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .1);
     z-index: 9999;
     max-height: 220px;
     overflow-y: auto;
@@ -52,11 +80,11 @@ $returnUrlCorreo = $returnUrlCorreo ?? '../mensajes.php';
     display: flex;
     align-items: center;
     gap: .65rem;
-    border-bottom: 1px solid #f3f4f6;
+    border-bottom: 1px solid #f1f5f9;
     transition: background .12s;
   }
   #ac_dropdown_msg .ac-item:last-child { border-bottom: none; }
-  #ac_dropdown_msg .ac-item:hover, #ac_dropdown_msg .ac-item.focused { background: #f8f0ff; }
+  #ac_dropdown_msg .ac-item:hover, #ac_dropdown_msg .ac-item.focused { background: #f8fafc; }
   #ac_dropdown_msg .ac-avatar {
     width: 30px;
     height: 30px;
@@ -70,24 +98,22 @@ $returnUrlCorreo = $returnUrlCorreo ?? '../mensajes.php';
     justify-content: center;
     flex-shrink: 0;
   }
-  #ac_dropdown_msg .ac-name { font-size: .84rem; font-weight: 600; color: #1f2937; }
-  #ac_dropdown_msg .ac-email { font-size: .74rem; color: #6b7280; }
+  #ac_dropdown_msg .ac-name { font-size: .84rem; font-weight: 600; color: #181818; }
+  #ac_dropdown_msg .ac-email { font-size: .74rem; color: #706e6b; }
 </style>
 
 <!-- ══ Modal Compartido: Redactar / Enviar Correo Institucional ══════════════ -->
 <div class="modal fade" id="modalEnviarCorreo" tabindex="-1" aria-labelledby="modalEnviarCorreoLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-    <div class="modal-content border-0 shadow" style="border-radius:.75rem;overflow:hidden;">
+    <div class="modal-content border-0 shadow" style="border-radius:.55rem;overflow:hidden;">
 
-      <!-- Cabecera con degradado -->
-      <div class="modal-header text-white align-items-center" style="background:linear-gradient(135deg,#721896 0%,#9b2ccc 100%);padding:1.1rem 1.5rem;">
-        <div class="d-flex align-items-center gap-3">
-          <div style="width:40px;height:40px;background:rgba(255,255,255,.18);border-radius:.6rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-            <i class="bi bi-envelope-paper-heart fs-5" id="modalEnviarCorreoIcon"></i>
-          </div>
+      <!-- Cabecera formal alineada a Ficha Integral -->
+      <div class="modal-header text-white align-items-center" style="background:#721896;padding:1rem 1.4rem;">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-envelope-paper fs-5" id="modalEnviarCorreoIcon"></i>
           <div>
-            <h5 class="modal-title mb-0 fw-bold" id="modalEnviarCorreoLabel" style="line-height:1.2;">Redactar Correo Institucional</h5>
-            <small class="d-block" style="opacity:.85;font-size:.76rem;">GESMujer — Comunicación con donantes</small>
+            <h5 class="modal-title mb-0 fw-semibold" id="modalEnviarCorreoLabel" style="line-height:1.2;">Redactar Correo</h5>
+            <small class="d-block" style="opacity:.82;font-size:.75rem;">GESMujer — Comunicación con donantes</small>
           </div>
         </div>
         <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -101,15 +127,15 @@ $returnUrlCorreo = $returnUrlCorreo ?? '../mensajes.php';
 
         <!-- ── VISTA 1: REDACTAR CORREO ── -->
         <div id="vista_redactar_correo">
-          <div class="modal-body p-0" style="max-height:68vh;overflow-y:auto;">
+          <div class="modal-body p-0" style="max-height:70vh;overflow-y:auto;">
 
             <!-- 1. Plantilla -->
-            <div class="compose-section" style="background:#f8f0ff;">
+            <div class="compose-section" style="background:#f8fafc;">
               <div class="compose-section-label"><i class="bi bi-layout-text-window-reverse"></i> Plantilla de Mensaje</div>
               <div class="d-flex gap-2 flex-wrap" id="plantilla_btns">
-                <button type="button" class="btn-plantilla active" data-val="personalizado"  onclick="selPlantilla('personalizado')"> Personalizado</button>
-                <button type="button" class="btn-plantilla"        data-val="agradecimiento" onclick="selPlantilla('agradecimiento')"> Agradecimiento</button>
-                <button type="button" class="btn-plantilla"        data-val="cumpleanos"     onclick="selPlantilla('cumpleanos')"> Cumpleaños</button>
+                <button type="button" class="btn-plantilla active" data-val="personalizado"  onclick="selPlantilla('personalizado')">Personalizado</button>
+                <button type="button" class="btn-plantilla"        data-val="agradecimiento" onclick="selPlantilla('agradecimiento')">Agradecimiento</button>
+                <button type="button" class="btn-plantilla"        data-val="cumpleanos"     onclick="selPlantilla('cumpleanos')">Cumpleaños</button>
               </div>
               <input type="hidden" id="plantillaSelect" value="personalizado">
             </div>
@@ -118,28 +144,28 @@ $returnUrlCorreo = $returnUrlCorreo ?? '../mensajes.php';
             <div class="compose-section">
               <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
                 <div class="compose-section-label mb-0">
-                  <i class="bi bi-people-fill"></i> Destinatario(s)
-                  <span id="badge_dest_count" class="badge rounded-pill ms-1 d-none" style="background:#721896;font-size:.68rem;">0</span>
+                  <i class="bi bi-people"></i> Destinatario(s)
+                  <span id="badge_dest_count" class="badge rounded-pill ms-1 d-none" style="background:#f3e8ff;color:#721896;font-size:.68rem;">0</span>
                 </div>
                 <div class="d-flex gap-1 flex-wrap">
-                  <button type="button" class="btn btn-outline-purple btn-sm py-0 px-2" style="font-size:.73rem;border-color:#721896;color:#721896;" onclick="abrirSelectorDonantes()" title="Abrir lista de donantes para seleccionar varios">
+                  <button type="button" class="btn sf-correo-btn-sec btn-sm py-1 px-2" style="font-size:.74rem;" onclick="abrirSelectorDonantes()" title="Abrir lista de donantes para seleccionar varios">
                     <i class="bi bi-ui-checks me-1"></i>Lista de donantes
                   </button>
-                  <button type="button" id="btn_limpiar_dest" class="btn btn-outline-danger btn-sm py-0 px-2 d-none" style="font-size:.73rem;" onclick="limpiarDestinatarios()">
+                  <button type="button" id="btn_limpiar_dest" class="btn btn-outline-danger btn-sm py-1 px-2 d-none" style="font-size:.74rem;" onclick="limpiarDestinatarios()">
                     <i class="bi bi-x-circle me-1"></i>Limpiar
                   </button>
                 </div>
               </div>
 
               <!-- Chips / resumen de destinatarios seleccionados -->
-              <div id="destinatarios_chips" class="d-none flex-wrap gap-1 p-2 mb-2 rounded-3 border" style="background:#faf5ff;border-color:#e5cef5 !important;max-height:110px;overflow-y:auto;"></div>
+              <div id="destinatarios_chips" class="d-none flex-wrap gap-1 p-2 mb-2 rounded border" style="background:#f8fafc;border-color:#e5e7eb !important;max-height:110px;overflow-y:auto;"></div>
 
               <div class="row g-3" id="campos_donante_individual">
                 <div class="col-md-6">
                   <label class="form-label small fw-semibold text-dark mb-1">Buscar o agregar donante <span class="text-danger" id="req_nombre">*</span></label>
                   <div class="ac-wrap" id="autocomplete_wrapper_msg">
                     <div class="input-group">
-                      <span class="input-group-text bg-white border-end-0" style="border-color:#dee2e6;">
+                      <span class="input-group-text bg-white border-end-0" style="border-color:#d1d5db;">
                         <i class="bi bi-search" style="color:#9ca3af;font-size:.85rem;"></i>
                       </span>
                       <input type="text" class="form-control border-start-0 ps-1" name="nombre" id="correo_nombre"
@@ -155,12 +181,12 @@ $returnUrlCorreo = $returnUrlCorreo ?? '../mensajes.php';
                 <div class="col-md-6">
                   <label class="form-label small fw-semibold text-dark mb-1">Correo electrónico <span class="text-danger" id="req_email">*</span></label>
                   <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0" style="border-color:#dee2e6;">
+                    <span class="input-group-text bg-white border-end-0" style="border-color:#d1d5db;">
                       <i class="bi bi-envelope" style="color:#9ca3af;font-size:.85rem;"></i>
                     </span>
                     <input type="email" class="form-control border-start-0 ps-1" name="email" id="correo_email"
                            placeholder="correo@ejemplo.com" required>
-                    <button type="button" class="btn btn-outline-purple btn-sm" onclick="agregarDestinatarioManual()" title="Agregar este correo a la lista" style="border-color:#dee2e6;">
+                    <button type="button" class="btn sf-correo-btn-sec btn-sm" onclick="agregarDestinatarioManual()" title="Agregar este correo a la lista">
                       <i class="bi bi-plus-lg"></i>
                     </button>
                   </div>
@@ -171,23 +197,23 @@ $returnUrlCorreo = $returnUrlCorreo ?? '../mensajes.php';
 
             <!-- 3. Asunto -->
             <div class="compose-section">
-              <div class="compose-section-label"><i class="bi bi-chat-left-text-fill"></i> Asunto</div>
+              <div class="compose-section-label"><i class="bi bi-chat-left-text"></i> Asunto</div>
               <input type="text" class="form-control" name="asunto" id="correo_asunto" required
                      placeholder="Escribe el asunto del correo...">
             </div>
 
             <!-- 4. Mensaje -->
             <div class="compose-section">
-              <div class="compose-section-label"><i class="bi bi-file-text-fill"></i> Cuerpo del Correo</div>
+              <div class="compose-section-label"><i class="bi bi-file-text"></i> Cuerpo del Correo</div>
               <textarea class="form-control" name="mensaje" id="correo_mensaje" rows="3" required
                         placeholder="Escribe el texto breve que aparecerá en el correo..." style="resize:vertical;font-size:.88rem;min-height:76px;"></textarea>
             </div>
 
             <!-- 4b. Documento PDF Membretado (solo Personalizado) -->
-            <div class="compose-section" id="bloque_documento_pdf" style="background:#fdf8ff;">
+            <div class="compose-section" id="bloque_documento_pdf">
               <div class="compose-section-label">
-                <i class="bi bi-file-earmark-pdf-fill text-danger"></i> Comunicado / Aviso / Invitación en PDF Membretado
-                <span class="text-muted fw-normal text-lowercase" style="font-size:.65rem;">(opcional)</span>
+                <i class="bi bi-file-earmark-pdf"></i> Comunicado / Aviso / Invitación en PDF Membretado
+                <span class="text-muted fw-normal text-lowercase" style="font-size:.68rem;">(opcional)</span>
               </div>
               <textarea class="form-control" name="documento_pdf_texto" id="correo_documento_pdf" rows="4"
                         placeholder="Si deseas adjuntar un comunicado, aviso o invitación oficial con el membrete de GESMujer en PDF, escríbelo aquí..."
@@ -197,8 +223,8 @@ $returnUrlCorreo = $returnUrlCorreo ?? '../mensajes.php';
 
             <!-- 5. Adjunto -->
             <div class="compose-section" style="border-bottom:none;">
-              <div class="compose-section-label"><i class="bi bi-paperclip"></i> Archivo Adjunto <span class="text-muted fw-normal text-lowercase" style="font-size:.65rem;">(opcional)</span></div>
-              <div style="border:1.5px dashed #d1a8f0;border-radius:.5rem;padding:.75rem 1rem;background:#fdf8ff;">
+              <div class="compose-section-label"><i class="bi bi-paperclip"></i> Archivo Adjunto <span class="text-muted fw-normal text-lowercase" style="font-size:.68rem;">(opcional)</span></div>
+              <div style="border:1.5px dashed #d1d5db;border-radius:6px;padding:.75rem 1rem;background:#f8fafc;">
                 <input type="file" name="adjunto" id="correo_adjunto" class="form-control form-control-sm"
                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.xls,.xlsx">
                 <div class="form-text" style="font-size:.71rem;">PDF, Word, Imágenes o Excel — máx. 15 MB</div>
@@ -207,32 +233,32 @@ $returnUrlCorreo = $returnUrlCorreo ?? '../mensajes.php';
 
           </div>
 
-          <div class="modal-footer justify-content-between flex-wrap gap-2" style="background:#f8f0ff;border-top:1px solid #e8d5f8;">
+          <div class="modal-footer justify-content-between flex-wrap gap-2" style="background:#f8fafc;border-top:1px solid #e5e7eb;">
             <div class="d-flex gap-2">
-              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
-              <button type="submit" name="accion" value="borrador" class="btn btn-warning btn-sm fw-semibold">
+              <button type="button" class="btn sf-correo-btn-sec btn-sm px-3" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" name="accion" value="borrador" class="btn sf-correo-btn-sec btn-sm px-3">
                 <i class="bi bi-file-earmark-text me-1"></i> Guardar Borrador
               </button>
             </div>
-            <button type="submit" name="accion" value="enviar" class="btn btn-sm fw-bold text-white" style="background:linear-gradient(135deg,#721896,#9b2ccc);border:none;">
-              <i class="bi bi-send-fill me-1"></i> Enviar Correo
+            <button type="submit" name="accion" value="enviar" class="btn btn-sm fw-semibold text-white px-3" style="background:#721896;border:1px solid #721896;border-radius:6px;">
+              <i class="bi bi-send me-1"></i> Enviar Correo
             </button>
           </div>
         </div>
 
         <!-- ── VISTA 2: SELECTOR DE DONANTES (MISMA VENTANA, SIN DOBLE MODAL) ── -->
         <div id="vista_selector_donantes" class="d-none">
-          <div class="p-3 border-bottom" style="background:#f1f5f9;">
+          <div class="p-3 border-bottom" style="background:#f8fafc;">
             <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
               <div>
-                <strong class="text-dark"><i class="bi bi-person-lines-fill me-1 text-primary"></i> Todos los Donantes</strong>
-                <small class="text-muted ms-2"><span id="sel_don_total_lbl">0 elementos</span> • <strong id="sel_don_count_lbl" class="text-primary">0 seleccionados</strong></small>
+                <strong class="text-dark"><i class="bi bi-person-lines-fill me-1 text-secondary"></i> Todos los Donantes</strong>
+                <small class="text-muted ms-2"><span id="sel_don_total_lbl">0 elementos</span> • <strong id="sel_don_count_lbl" style="color:#721896;">0 seleccionados</strong></small>
               </div>
               <div class="d-flex gap-1">
-                <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size:.75rem;" onclick="toggleTodosSelectorDonantes(true)">
+                <button type="button" class="btn sf-correo-btn-sec btn-sm py-0 px-2" style="font-size:.75rem;" onclick="toggleTodosSelectorDonantes(true)">
                   <i class="bi bi-check-all me-1"></i>Seleccionar todos
                 </button>
-                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:.75rem;" onclick="toggleTodosSelectorDonantes(false)">
+                <button type="button" class="btn sf-correo-btn-sec btn-sm py-0 px-2" style="font-size:.75rem;" onclick="toggleTodosSelectorDonantes(false)">
                   Deseleccionar
                 </button>
               </div>
@@ -259,11 +285,11 @@ $returnUrlCorreo = $returnUrlCorreo ?? '../mensajes.php';
               </tbody>
             </table>
           </div>
-          <div class="modal-footer justify-content-between bg-light">
-            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="cerrarSelectorDonantes()">
+          <div class="modal-footer justify-content-between" style="background:#f8fafc;border-top:1px solid #e5e7eb;">
+            <button type="button" class="btn sf-correo-btn-sec btn-sm" onclick="cerrarSelectorDonantes()">
               <i class="bi bi-arrow-left me-1"></i>Volver al correo
             </button>
-            <button type="button" class="btn btn-sm fw-bold text-white" style="background:linear-gradient(135deg,#721896,#9b2ccc);border:none;" onclick="confirmarSelectorDonantes()">
+            <button type="button" class="btn btn-sm fw-semibold text-white px-3" style="background:#721896;border:1px solid #721896;border-radius:6px;" onclick="confirmarSelectorDonantes()">
               <i class="bi bi-check2-circle me-1"></i>Guardar seleccionados (<span id="sel_don_btn_count">0</span>)
             </button>
           </div>

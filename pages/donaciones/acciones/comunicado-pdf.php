@@ -34,7 +34,7 @@ if (!class_exists('ComunicadoGESMujerPDF')) {
  */
 function generarComunicadoPDF(array $opciones, string $dest = 'S', string $rutaSalida = 'Comunicado_GESMujer.pdf') {
     $saludoNombre = trim($opciones['saludoNombre'] ?? 'Donante');
-    $asunto       = trim($opciones['asunto'] ?? 'Comunicado Institucional - GESMujer');
+    $asunto       = trim($opciones['asunto'] ?? 'Comunicado - GESMujer');
     $contenido    = trim($opciones['contenido'] ?? '');
 
     $meses = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];

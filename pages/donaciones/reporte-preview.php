@@ -179,14 +179,14 @@ $totalPaginas = count($paginas);
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <style>
     body {
-      background-color: #525659;
+      background-color: #4a4f55;
       margin: 0;
-      padding: 15px 10px 40px;
+      padding: 16px 10px 40px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
     .sheet-page {
       max-width: 816px;
-      margin: 0 auto 35px auto;
+      margin: 0 auto 32px auto;
     }
     .sheet-page-indicator {
       max-width: 816px;
@@ -197,9 +197,9 @@ $totalPaginas = count($paginas);
       width: 100%;
       min-height: 1056px; /* Proporción estándar Carta a 96 DPI (8.5 x 11 in) */
       padding: 26px 9.26% 65px 9.26%; /* Margen oficial del PDF: 20mm = 9.26% a los lados */
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), 0 0 1px rgba(0, 0, 0, 0.2);
-      border-radius: 2px;
-      color: #212529;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32), 0 0 1px rgba(0, 0, 0, 0.18);
+      border-radius: 3px;
+      color: #1e293b;
       box-sizing: border-box;
       position: relative;
     }
@@ -207,7 +207,9 @@ $totalPaginas = count($paginas);
       width: 100%;
     }
     .sheet-header {
-      margin-bottom: 18px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid #e6dcf0;
     }
     .sheet-header-img {
       width: 100%;
@@ -216,88 +218,171 @@ $totalPaginas = count($paginas);
       object-fit: contain;
       display: block;
     }
-    .kpi-box {
-      border-radius: 4px;
-      padding: 7px 6px;
+    .report-title-block {
       text-align: center;
+      margin-bottom: 14px;
     }
-    .section-title-resumen {
-      color: #2b2d42;
-      font-size: 0.85rem;
+    .report-title-main {
+      color: #4a1560;
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin: 0 0 6px 0;
+    }
+    .report-meta-strip {
+      display: inline-block;
+      background-color: #f8f5fa;
+      border: 1px solid #e6dcf0;
+      border-radius: 4px;
+      padding: 5px 14px;
+      font-size: 0.76rem;
+      color: #475569;
+    }
+    .report-meta-strip strong {
+      color: #4a1560;
+    }
+    .kpi-box {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 9px 8px;
+      text-align: center;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-box-recaudado {
+      border-top: 3px solid #15803d;
+      background-color: #fbfefc;
+    }
+    .kpi-box-aportaciones {
+      border-top: 3px solid #721896;
+      background-color: #fcfafd;
+    }
+    .kpi-box-especie {
+      border-top: 3px solid #b45309;
+      background-color: #fffdf7;
+    }
+    .kpi-label {
+      font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.4px;
-      margin-bottom: 6px;
+      color: #64748b;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .kpi-value {
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .section-title-resumen {
+      color: #4a1560;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      margin-bottom: 7px;
+      padding-left: 8px;
+      border-left: 3px solid #4a1560;
     }
     .table-resumen {
-      border: 1.5px solid #2b2d42 !important;
+      border: 1px solid #dfd2ea !important;
       font-size: 0.78rem;
       margin-bottom: 16px;
     }
     .table-resumen thead th {
-      background-color: #2b2d42 !important;
+      background-color: #4a1560 !important;
       color: #ffffff !important;
       font-weight: 600;
-      padding: 5px 8px;
+      padding: 6px 10px;
       border: none;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      letter-spacing: 0.2px;
+    }
+    .table-resumen tbody tr:nth-child(even) td {
+      background-color: #faf7fc;
     }
     .table-resumen tbody td {
-      padding: 5px 8px;
+      padding: 6px 10px;
       vertical-align: middle;
-      border-bottom: 1px solid #d1d5db;
+      border-bottom: 1px solid #ede6f3;
       font-size: 0.78rem;
+      color: #1e293b;
     }
     .section-title-detalle {
-      color: #721896;
-      font-size: 0.88rem;
+      color: #5e177f;
+      font-size: 0.82rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-top: 10px;
-      margin-bottom: 6px;
+      letter-spacing: 0.45px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+      padding-left: 8px;
+      border-left: 3px solid #721896;
     }
     .category-banner {
-      background-color: #f8f4fa;
-      border: 1px solid #d8b4e2;
+      background-color: #f6f1fa;
+      border: 1px solid #dfd2ea;
       border-left: 4px solid #721896;
       padding: 6px 10px;
-      margin-top: 12px;
+      margin-top: 10px;
       margin-bottom: 0px;
       border-top-left-radius: 3px;
       border-top-right-radius: 3px;
     }
     .table-categoria {
-      border: 1px solid #d8b4e2 !important;
+      border: 1px solid #dfd2ea !important;
       font-size: 0.78rem;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       border-top: none !important;
     }
     .table-categoria thead th {
-      background-color: #721896 !important;
+      background-color: #5e177f !important;
       color: #ffffff !important;
       font-weight: 600;
-      padding: 5px 8px;
+      padding: 6px 10px;
       border: none;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      letter-spacing: 0.2px;
     }
     .table-categoria tbody td {
-      padding: 5px 8px;
+      padding: 6px 10px;
       vertical-align: middle;
       font-size: 0.78rem;
+      color: #1e293b;
+    }
+    .badge-subtotal-monto {
+      background-color: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      font-weight: 700;
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .badge-subtotal-especie {
+      background-color: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      font-weight: 600;
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 4px;
     }
     .gran-total-banner {
-      background-color: #721896;
+      background-color: #4a1560;
+      border-left: 5px solid #c084fc;
       color: #ffffff;
-      padding: 10px 14px;
-      border-radius: 3px;
+      padding: 11px 15px;
+      border-radius: 4px;
       margin-top: 16px;
       margin-bottom: 12px;
     }
     .sheet-footer {
-      border-top: 1px solid #dee2e6;
-      font-size: 0.74rem;
-      color: #777777;
+      border-top: 1px solid #e6dcf0;
+      font-size: 0.72rem;
+      color: #64748b;
       text-align: center;
       padding-top: 8px;
       position: absolute;
@@ -349,36 +434,35 @@ $totalPaginas = count($paginas);
         <div class="sheet-body">
           <?php if ($infoPag['es_primera']): ?>
             <!-- Título y Periodo -->
-            <div class="text-center mb-3">
-              <h5 class="fw-bold text-uppercase mb-1" style="color: #721896; letter-spacing: 0.5px;">
+            <div class="report-title-block">
+              <h5 class="report-title-main">
                 Reporte Ejecutivo de Donativos y Aportaciones
               </h5>
-              <p class="text-muted small mb-0">
-                <strong>Periodo:</strong> <?= htmlspecialchars($textoPeriodo) ?>
-              </p>
-              <p class="text-muted small mb-0" style="font-size:0.75rem;">
-                Fecha de emisión: <?= date('d/m/Y h:i A') ?>
-              </p>
+              <div class="report-meta-strip">
+                <span><strong>Periodo:</strong> <?= htmlspecialchars($textoPeriodo) ?></span>
+                <span class="mx-2 text-muted">|</span>
+                <span><strong>Emisión:</strong> <?= date('d/m/Y h:i A') ?></span>
+              </div>
             </div>
 
             <!-- Tarjetas Métricas KPI -->
             <div class="row g-2 mb-3">
               <div class="col-4">
-                <div class="kpi-box" style="background-color: #f3f9f4; border: 1px solid #c3e6cb;">
-                  <small class="text-success fw-bold text-uppercase d-block" style="font-size: 0.70rem;">Total Recaudado</small>
-                  <span class="fs-5 fw-bold text-success">$<?= number_format($totalRecaudado, 2) ?></span>
+                <div class="kpi-box kpi-box-recaudado">
+                  <span class="kpi-label">Total Recaudado</span>
+                  <span class="kpi-value" style="color: #15803d;">$<?= number_format($totalRecaudado, 2) ?></span>
                 </div>
               </div>
               <div class="col-4">
-                <div class="kpi-box" style="background-color: #f0f4ff; border: 1px solid #b8daff;">
-                  <small class="text-primary fw-bold text-uppercase d-block" style="font-size: 0.70rem;">Aportaciones</small>
-                  <span class="fs-5 fw-bold text-primary"><?= $totalDonativos ?></span>
+                <div class="kpi-box kpi-box-aportaciones">
+                  <span class="kpi-label">Aportaciones</span>
+                  <span class="kpi-value" style="color: #5e177f;"><?= $totalDonativos ?></span>
                 </div>
               </div>
               <div class="col-4">
-                <div class="kpi-box" style="background-color: #fff9e6; border: 1px solid #ffeeba;">
-                  <small class="text-warning-emphasis fw-bold text-uppercase d-block" style="font-size: 0.70rem;">En Especie / Bienes</small>
-                  <span class="fs-5 fw-bold text-warning-emphasis"><?= $totalEspecie ?></span>
+                <div class="kpi-box kpi-box-especie">
+                  <span class="kpi-label">En Especie / Bienes</span>
+                  <span class="kpi-value" style="color: #b45309;"><?= $totalEspecie ?></span>
                 </div>
               </div>
             </div>
@@ -437,18 +521,18 @@ $totalPaginas = count($paginas);
               <div class="mb-3">
                 <div class="category-banner d-flex justify-content-between align-items-center">
                   <div>
-                    <strong class="text-uppercase" style="color: #721896; font-size: 0.88rem;">
-                      <i class="bi bi-tag-fill me-1"></i> Categoría: <?= htmlspecialchars($catNombre) ?>
+                    <strong class="text-uppercase" style="color: #4a1560; font-size: 0.84rem; letter-spacing: 0.25px;">
+                      <i class="bi bi-tag-fill me-1" style="color: #721896;"></i> Categoría: <?= htmlspecialchars($catNombre) ?>
                     </strong>
                     <span class="text-muted small ms-1">(<?= $catData['cantidad'] ?> <?= $catData['cantidad'] === 1 ? 'aportación' : 'aportaciones' ?>)</span>
                   </div>
                   <div>
                     <?php if ($catData['es_especie']): ?>
-                      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fw-semibold">
+                      <span class="badge-subtotal-especie">
                         En Especie / Bienes
                       </span>
                     <?php else: ?>
-                      <span class="badge bg-success-subtle text-success border border-success-subtle fw-bold">
+                      <span class="badge-subtotal-monto">
                         Subtotal: $<?= number_format($catData['subtotal'], 2) ?> MXN
                       </span>
                     <?php endif; ?>
@@ -467,38 +551,41 @@ $totalPaginas = count($paginas);
                     <tbody>
                       <?php 
                         $ultimoDonante = null;
+                        $altRow = false;
                         foreach ($catData['items'] as $d): 
                           $donanteActual = trim($d['NombreDonante'] ?: 'Anónimo / No asignado');
                           $esNuevoDonante = ($ultimoDonante !== null && $ultimoDonante !== $donanteActual);
                           $ultimoDonante = $donanteActual;
-                          $estiloFila = $esNuevoDonante ? 'border-top: 1.5px solid #c084fc;' : 'border-top: 1px solid #f0edf2;';
+                          $bgRow = $altRow ? 'background-color: #fcfafd;' : 'background-color: #ffffff;';
+                          $altRow = !$altRow;
+                          $estiloFila = $bgRow . ($esNuevoDonante ? ' border-top: 1.5px solid #c4a5d8;' : ' border-top: 1px solid #efe9f4;');
 
                           $fechaFormateada = !empty($d['FechaDonacion']) ? date('d/m/Y h:i A', strtotime($d['FechaDonacion'])) : 'Sin fecha';
                           $esEspecieFila = ($d['TipoDonacion'] === 'En Especie' || $d['TipoDonacion'] === 'Bienes / Mobiliario' || (float)$d['MontoDonacion'] <= 0);
                       ?>
                         <tr style="<?= $estiloFila ?>">
-                          <td class="text-center small"><?= $fechaFormateada ?></td>
+                          <td class="text-center small text-secondary"><?= $fechaFormateada ?></td>
                           <td>
-                            <strong class="text-dark d-block"><?= htmlspecialchars($donanteActual) ?></strong>
+                            <strong class="d-block" style="color: #1e293b;"><?= htmlspecialchars($donanteActual) ?></strong>
                             <?php if (!empty($d['RFC'])): ?>
-                              <small class="text-muted" style="font-size:0.75rem;">RFC: <?= htmlspecialchars($d['RFC']) ?></small>
+                              <small class="text-muted" style="font-size:0.73rem;">RFC: <?= htmlspecialchars($d['RFC']) ?></small>
                             <?php endif; ?>
                           </td>
                           <td class="text-end">
                             <?php if (!$esEspecieFila && (float)$d['MontoDonacion'] > 0): ?>
-                              <strong class="text-success">$<?= number_format((float)$d['MontoDonacion'], 2) ?></strong>
+                              <strong style="color: #166534;">$<?= number_format((float)$d['MontoDonacion'], 2) ?></strong>
                             <?php else: ?>
-                              <span class="text-warning-emphasis fst-italic small"><?= htmlspecialchars($d['DescripcionEspecie'] ?: 'En especie') ?></span>
+                              <span class="fst-italic small" style="color: #92400e;"><?= htmlspecialchars($d['DescripcionEspecie'] ?: 'En especie') ?></span>
                             <?php endif; ?>
                           </td>
                         </tr>
                       <?php endforeach; ?>
                       
-                      <tr style="background-color: #f3e8ff; border-top: 1.5px solid #d8b4e2; font-weight: bold;">
-                        <td colspan="2" class="text-end" style="color: #4a154b;">
+                      <tr style="background-color: #f3ecf8; border-top: 1.5px solid #d5c1e4; font-weight: bold;">
+                        <td colspan="2" class="text-end" style="color: #4a1560;">
                           SUBTOTAL EN <?= htmlspecialchars($catNombre) ?>:
                         </td>
-                        <td class="text-end <?= $catData['es_especie'] ? 'text-warning-emphasis' : 'text-success' ?>">
+                        <td class="text-end" style="color: <?= $catData['es_especie'] ? '#92400e' : '#166534' ?>;">
                           <?= $catData['es_especie'] ? $catData['cantidad'] . ' aportación(es) en especie' : '$' . number_format($catData['subtotal'], 2) . ' MXN' ?>
                         </td>
                       </tr>

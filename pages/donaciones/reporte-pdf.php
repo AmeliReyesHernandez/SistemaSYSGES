@@ -145,12 +145,18 @@ class ReporteDonacionesPDF extends TCPDF {
             // Se coloca a 7mm del borde superior. Con su proporción delgada (~22.3mm de alto), termina en ~29.3mm
             $this->Image($headerImg, 20, 7, 176, 0, 'JPG', '', 'T', false, 300, 'C', false, false, 0, false, false, false);
         }
+        $this->SetDrawColor(230, 220, 240);
+        $this->SetLineWidth(0.35);
+        $this->Line(20, 30.8, 196, 30.8);
     }
 
     public function Footer() {
+        $this->SetDrawColor(230, 220, 240);
+        $this->SetLineWidth(0.3);
+        $this->Line(20, 263, 196, 263);
         $this->SetY(-14);
         $this->SetFont('helvetica', '', 7.5);
-        $this->SetTextColor(120, 120, 120);
+        $this->SetTextColor(100, 116, 139);
         $this->Cell(0, 10, 'SYSGES GESMujer  •  Grupo de Estudios sobre la Mujer "Rosario Castellanos" A.C.  •  Página ' . $this->getAliasNumPage() . ' de ' . $this->getAliasNbPages(), 0, 0, 'C');
     }
 }
@@ -193,41 +199,45 @@ $spacer8  = '<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
 
 $html = '
 <style>
-    .titulo-rep { color: #721896; font-size: 12.5pt; font-weight: bold; text-align: center; }
-    .subtitulo-rep { color: #555555; font-size: 8.5pt; text-align: center; }
-    .fecha-rep { color: #888888; font-size: 7.5pt; text-align: center; }
-    .sec-header-1 { color: #2b2d42; font-size: 9pt; font-weight: bold; }
-    .sec-header-2 { color: #721896; font-size: 9.5pt; font-weight: bold; }
+    .titulo-rep { color: #4a1560; font-size: 12pt; font-weight: bold; text-align: center; }
+    .subtitulo-rep { color: #475569; font-size: 8.2pt; text-align: center; }
+    .sec-header-1 { color: #4a1560; font-size: 8.8pt; font-weight: bold; }
+    .sec-header-2 { color: #5e177f; font-size: 8.8pt; font-weight: bold; }
 </style>
 
 <!-- Título y Periodo (debajo del encabezado institucional de la hoja) -->
-<table width="100%" cellpadding="1" cellspacing="0" border="0">
+<table width="100%" cellpadding="2" cellspacing="0" border="0">
     <tr>
         <td align="center">
-            <span class="titulo-rep">REPORTE EJECUTIVO DE DONATIVOS Y APORTACIONES</span><br>
-            <span class="subtitulo-rep"><strong>Periodo:</strong> ' . $textoPeriodo . $filtroMetodoText . '</span><br>
-            <span class="fecha-rep">Fecha de emisión: ' . date('d/m/Y h:i A') . '</span>
+            <span class="titulo-rep">REPORTE DE DONATIVOS Y APORTACIONES</span>
+        </td>
+    </tr>
+</table>
+<table width="100%" cellpadding="5" cellspacing="0" border="0" bgcolor="#f8f5fa" style="border: 1px solid #e6dcf0;">
+    <tr>
+        <td align="center" class="subtitulo-rep">
+            <strong style="color: #4a1560;">Periodo:</strong> ' . $textoPeriodo . $filtroMetodoText . ' &nbsp;&nbsp;|&nbsp;&nbsp; <strong style="color: #4a1560;">Emisión:</strong> ' . date('d/m/Y h:i A') . '
         </td>
     </tr>
 </table>' . $spacer10;
 
 // Tarjetas de Resumen Métrico (KPI)
 $html .= '
-<table cellpadding="6" cellspacing="0" border="0" width="100%">
+<table cellpadding="7" cellspacing="0" border="0" width="100%">
     <tr>
-        <td width="32%" bgcolor="#f3f9f4" style="border: 1px solid #28a745; text-align: center;">
-            <span style="font-size: 7.2pt; color: #155724; font-weight: bold;">TOTAL RECAUDADO</span><br>
-            <span style="font-size: 13pt; color: #198754; font-weight: bold;">$' . number_format($totalRecaudado, 2) . '</span>
+        <td width="32%" bgcolor="#fbfefc" style="border: 1px solid #e2e8f0; border-top: 3px solid #15803d; text-align: center;">
+            <span style="font-size: 7pt; color: #64748b; font-weight: bold;">TOTAL RECAUDADO</span><br>
+            <span style="font-size: 13pt; color: #15803d; font-weight: bold;">$' . number_format($totalRecaudado, 2) . '</span>
         </td>
         <td width="2%">&nbsp;</td>
-        <td width="32%" bgcolor="#f0f4ff" style="border: 1px solid #007bff; text-align: center;">
-            <span style="font-size: 7.2pt; color: #004085; font-weight: bold;">APORTACIONES</span><br>
-            <span style="font-size: 13pt; color: #0d6efd; font-weight: bold;">' . $totalDonativos . '</span>
+        <td width="32%" bgcolor="#fcfafd" style="border: 1px solid #e2e8f0; border-top: 3px solid #721896; text-align: center;">
+            <span style="font-size: 7pt; color: #64748b; font-weight: bold;">APORTACIONES</span><br>
+            <span style="font-size: 13pt; color: #5e177f; font-weight: bold;">' . $totalDonativos . '</span>
         </td>
         <td width="2%">&nbsp;</td>
-        <td width="32%" bgcolor="#fff9e6" style="border: 1px solid #ffc107; text-align: center;">
-            <span style="font-size: 7.2pt; color: #856404; font-weight: bold;">EN ESPECIE / BIENES</span><br>
-            <span style="font-size: 13pt; color: #d39e00; font-weight: bold;">' . $totalEspecie . '</span>
+        <td width="32%" bgcolor="#fffdf7" style="border: 1px solid #e2e8f0; border-top: 3px solid #b45309; text-align: center;">
+            <span style="font-size: 7pt; color: #64748b; font-weight: bold;">EN ESPECIE / BIENES</span><br>
+            <span style="font-size: 13pt; color: #b45309; font-weight: bold;">' . $totalEspecie . '</span>
         </td>
     </tr>
 </table>' . $spacer14;
@@ -237,32 +247,32 @@ if (!empty($desgloseMetodos)) {
     $html .= '
     <table width="100%" cellpadding="3" cellspacing="0" border="0">
         <tr>
-            <td class="sec-header-1">1. RESUMEN POR MÉTODO DE PAGO</td>
+            <td class="sec-header-1" style="border-left: 3px solid #4a1560; padding-left: 6px;">1. RESUMEN CONSOLIDADO POR MÉTODO DE PAGO</td>
         </tr>
-    </table>
+    </table>' . $spacer8 . '
     
-    <table cellpadding="5" cellspacing="0" border="0" width="100%" style="border: 1.5px solid #2b2d42;" nobr="true">
+    <table cellpadding="5" cellspacing="0" border="0" width="100%" style="border: 1px solid #dfd2ea;" nobr="true">
         <thead>
-            <tr bgcolor="#2b2d42" style="color: #ffffff; font-weight: bold;">
-                <th width="46%" align="left" style="font-size: 8pt; padding: 6px 8px;">Método / Tipo</th>
-                <th width="24%" align="center" style="font-size: 8pt; padding: 6px 8px;">Cantidad de Aportaciones</th>
-                <th width="30%" align="right" style="font-size: 8pt; padding: 6px 8px;">Subtotal Acumulado ($ MXN)</th>
+            <tr bgcolor="#4a1560" style="color: #ffffff; font-weight: bold;">
+                <th width="46%" align="left" style="font-size: 7.8pt; padding: 6px 8px;">Método / Tipo</th>
+                <th width="24%" align="center" style="font-size: 7.8pt; padding: 6px 8px;">Cantidad de Aportaciones</th>
+                <th width="30%" align="right" style="font-size: 7.8pt; padding: 6px 8px;">Subtotal Acumulado ($ MXN)</th>
             </tr>
         </thead>
         <tbody>';
     
     $bg = false;
     foreach ($desgloseMetodos as $metodoName => $data) {
-        $rowBg = $bg ? '#f8f9fa' : '#ffffff';
+        $rowBg = $bg ? '#faf7fc' : '#ffffff';
         $bg = !$bg;
         $subtotalTexto = (!empty($data['es_especie']))
-            ? '<span style="color: #856404; font-style: italic;">En especie (Bienes)</span>'
+            ? '<span style="color: #92400e; font-style: italic;">En especie (Bienes)</span>'
             : '$' . number_format($data['monto'], 2);
         $html .= '
             <tr bgcolor="' . $rowBg . '">
-                <td width="46%" align="left" style="font-size: 8pt; border-bottom: 1px solid #d1d5db; padding: 5px 8px;">' . htmlspecialchars($metodoName) . '</td>
-                <td width="24%" align="center" style="font-size: 8pt; border-bottom: 1px solid #d1d5db; padding: 5px 8px;">' . $data['cantidad'] . '</td>
-                <td width="30%" align="right" style="font-size: 8pt; border-bottom: 1px solid #d1d5db; font-weight: bold; padding: 5px 8px;">' . $subtotalTexto . '</td>
+                <td width="46%" align="left" style="font-size: 8pt; color: #1e293b; border-bottom: 1px solid #ede6f3; padding: 5px 8px;">' . htmlspecialchars($metodoName) . '</td>
+                <td width="24%" align="center" style="font-size: 8pt; color: #1e293b; border-bottom: 1px solid #ede6f3; padding: 5px 8px;">' . $data['cantidad'] . '</td>
+                <td width="30%" align="right" style="font-size: 8pt; color: #1e293b; border-bottom: 1px solid #ede6f3; font-weight: bold; padding: 5px 8px;">' . $subtotalTexto . '</td>
             </tr>';
     }
     
@@ -271,49 +281,69 @@ if (!empty($desgloseMetodos)) {
     </table>' . $spacer14;
 }
 
-// 2. Detalle Individual por Categoría
-$html .= '
+$pdf->writeHTML($html, true, false, true, false, '');
+
+// 2. Detalle Individual por Categoría (fluido sin saltos bruscos ni encabezados huérfanos)
+if ($pdf->GetY() > 225) {
+    $pdf->AddPage();
+}
+
+$htmlSec2 = '
+<style>
+    .sec-header-2 { color: #5e177f; font-size: 8.8pt; font-weight: bold; }
+</style>
 <table width="100%" cellpadding="3" cellspacing="0" border="0">
     <tr>
-        <td>
-            <span class="sec-header-2">2. DETALLE INDIVIDUAL DE APORTACIONES POR CATEGORÍA</span><br>
+        <td class="sec-header-2" style="border-left: 3px solid #721896; padding-left: 6px;">
+            2. DETALLE INDIVIDUAL DE APORTACIONES POR CATEGORÍA
         </td>
     </tr>
 </table>' . $spacer8;
 
 if (empty($donativos)) {
-    $html .= '
-    <table cellpadding="10" cellspacing="0" border="0" width="100%" style="border: 1px dashed #999999; text-align: center;">
+    $htmlSec2 .= '
+    <table cellpadding="10" cellspacing="0" border="0" width="100%" style="border: 1px dashed #cbd5e1; text-align: center;">
         <tr>
-            <td style="color: #777777; font-size: 8.5pt;">
+            <td style="color: #64748b; font-size: 8.5pt;">
                 No se encontraron registros de donativos en el periodo seleccionado.
             </td>
         </tr>
     </table>';
+    $pdf->writeHTML($htmlSec2, true, false, true, false, '');
 } else {
-    foreach ($donativosAgrupados as $categoriaNombre => $catData) {
-        $subtotalHeader = $catData['es_especie']
-            ? '<span style="color: #856404; font-weight: bold;">En especie / Bienes</span>'
-            : '<span style="color: #198754; font-weight: bold;">Subtotal: $' . number_format($catData['subtotal'], 2) . ' MXN</span>';
+    $pdf->writeHTML($htmlSec2, true, false, true, false, '');
 
-        $html .= '
-        <table cellpadding="5" cellspacing="0" border="0" width="100%" style="border: 1px solid #d8b4e2;" nobr="true">
-            <!-- Banner integrado de Categoría (sin borde negro) -->
-            <tr bgcolor="#f8f4fa">
-                <td colspan="2" width="72%" style="border-left: 4px solid #721896; border-bottom: 1px solid #d8b4e2; padding: 6px 8px;">
-                    <strong style="color: #721896; font-size: 8.8pt; text-transform: uppercase;">CATEGORÍA: ' . htmlspecialchars($categoriaNombre) . '</strong>
-                    <span style="color: #555555; font-size: 7.8pt;"> (' . $catData['cantidad'] . ($catData['cantidad'] === 1 ? ' aportación' : ' aportaciones') . ')</span>
-                </td>
-                <td width="28%" align="right" style="border-bottom: 1px solid #d8b4e2; padding: 6px 8px; font-size: 8.5pt;">
-                    ' . $subtotalHeader . '
-                </td>
-            </tr>
-            <!-- Encabezados de Columna (morado institucional, sin borde negro) -->
-            <tr bgcolor="#721896" style="color: #ffffff; font-weight: bold;">
-                <th width="26%" align="center" style="font-size: 8pt; padding: 5px;">Fecha y Hora</th>
-                <th width="48%" align="left" style="font-size: 8pt; padding: 5px 8px;">Donante / Benefactor</th>
-                <th width="26%" align="right" style="font-size: 8pt; padding: 5px 8px;">' . ($catData['es_especie'] ? 'Descripción del Bien' : 'Monto Aportado') . '</th>
-            </tr>';
+    foreach ($donativosAgrupados as $categoriaNombre => $catData) {
+        // Evitar que el encabezado de una nueva categoría quede huérfano al final de la hoja
+        if ($pdf->GetY() > 228) {
+            $pdf->AddPage();
+        }
+
+        $subtotalHeader = $catData['es_especie']
+            ? '<span style="color: #92400e; font-weight: bold;">En especie / Bienes</span>'
+            : '<span style="color: #166534; font-weight: bold;">Subtotal: $' . number_format($catData['subtotal'], 2) . ' MXN</span>';
+
+        $catHtml = '
+        <table cellpadding="5" cellspacing="0" border="0" width="100%" style="border: 1px solid #dfd2ea;">
+            <thead>
+                <!-- Banner integrado de Categoría -->
+                <tr bgcolor="#f6f1fa" nobr="true">
+                    <td colspan="2" width="70%" style="border-left: 4px solid #721896; border-bottom: 1px solid #dfd2ea; padding: 6px 8px;">
+                        <strong style="color: #4a1560; font-size: 8.5pt; text-transform: uppercase;">CATEGORÍA: ' . htmlspecialchars($categoriaNombre) . '</strong>
+                        <span style="color: #64748b; font-size: 7.6pt;"> (' . $catData['cantidad'] . ($catData['cantidad'] === 1 ? ' aportación' : ' aportaciones') . ')</span>
+                    </td>
+                    <td width="30%" align="right" style="border-bottom: 1px solid #dfd2ea; padding: 6px 8px; font-size: 8.2pt;">
+                        ' . $subtotalHeader . '
+                    </td>
+                </tr>
+                <!-- Encabezados de Columna -->
+                <tr bgcolor="#5e177f" style="color: #ffffff; font-weight: bold;" nobr="true">
+                    <th width="26%" align="center" style="font-size: 7.8pt; padding: 5px;">Fecha y Hora</th>
+                    <th width="48%" align="left" style="font-size: 7.8pt; padding: 5px 8px;">Donante / Benefactor</th>
+                    <th width="26%" align="right" style="font-size: 7.8pt; padding: 5px 8px;">' . ($catData['es_especie'] ? 'Descripción del Bien' : 'Monto Aportado') . '</th>
+                </tr>
+            </thead>
+            <tbody>';
 
         $ultimoDonante = null;
         $alt = false;
@@ -322,24 +352,23 @@ if (empty($donativos)) {
             $esNuevoDonante = ($ultimoDonante !== null && $ultimoDonante !== $donanteActual);
             $ultimoDonante = $donanteActual;
 
-            $rowBg = $alt ? '#fcfbfe' : '#ffffff';
+            $rowBg = $alt ? '#fcfafd' : '#ffffff';
             $alt = !$alt;
 
-            // Separador suave entre donantes en lugar de raya negra
-            $bordeTop = $esNuevoDonante ? 'border-top: 1.5px solid #c084fc;' : 'border-top: 1px solid #f0edf2;';
+            $bordeTop = $esNuevoDonante ? 'border-top: 1.5px solid #c4a5d8;' : 'border-top: 1px solid #efe9f4;';
             $fechaFormateada = !empty($d['FechaDonacion']) ? date('d/m/Y h:i A', strtotime($d['FechaDonacion'])) : 'Sin fecha';
             $esEspecieFila = ($d['TipoDonacion'] === 'En Especie' || $d['TipoDonacion'] === 'Bienes / Mobiliario' || (float)$d['MontoDonacion'] <= 0);
 
             $montoHtml = (!$esEspecieFila && (float)$d['MontoDonacion'] > 0)
-                ? '<strong style="color: #198754; font-size: 8.2pt;">$' . number_format((float)$d['MontoDonacion'], 2) . '</strong>'
-                : '<span style="color: #856404; font-style: italic; font-size: 7.8pt;">' . htmlspecialchars($d['DescripcionEspecie'] ?: 'En especie') . '</span>';
+                ? '<strong style="color: #166534; font-size: 8.2pt;">$' . number_format((float)$d['MontoDonacion'], 2) . '</strong>'
+                : '<span style="color: #92400e; font-style: italic; font-size: 7.8pt;">' . htmlspecialchars($d['DescripcionEspecie'] ?: 'En especie') . '</span>';
 
-            $rfcHtml = !empty($d['RFC']) ? '<br><span style="color: #777777; font-size: 7pt;">RFC: ' . htmlspecialchars($d['RFC']) . '</span>' : '';
+            $rfcHtml = !empty($d['RFC']) ? '<br><span style="color: #64748b; font-size: 7pt;">RFC: ' . htmlspecialchars($d['RFC']) . '</span>' : '';
 
-            $html .= '
-            <tr bgcolor="' . $rowBg . '">
-                <td width="26%" align="center" style="' . $bordeTop . ' font-size: 7.8pt; padding: 5px 4px;">' . $fechaFormateada . '</td>
-                <td width="48%" align="left" style="' . $bordeTop . ' font-size: 7.8pt; padding: 5px 8px;">
+            $catHtml .= '
+            <tr bgcolor="' . $rowBg . '" nobr="true">
+                <td width="26%" align="center" style="' . $bordeTop . ' font-size: 7.8pt; color: #475569; padding: 5px 4px;">' . $fechaFormateada . '</td>
+                <td width="48%" align="left" style="' . $bordeTop . ' font-size: 7.8pt; color: #1e293b; padding: 5px 8px;">
                     <strong>' . htmlspecialchars($donanteActual) . '</strong>' . $rfcHtml . '
                 </td>
                 <td width="26%" align="right" style="' . $bordeTop . ' padding: 5px 8px;">' . $montoHtml . '</td>
@@ -350,33 +379,38 @@ if (empty($donativos)) {
             ? $catData['cantidad'] . ' aportación(es) en especie'
             : '$' . number_format($catData['subtotal'], 2) . ' MXN';
 
-        $html .= '
-            <tr bgcolor="#f3e8ff" style="font-weight: bold; font-size: 8pt;">
-                <td width="74%" colspan="2" align="right" style="border-top: 1.5px solid #d8b4e2; padding: 5px 8px; color: #4a154b;">
-                    SUBTOTAL EN ' . htmlspecialchars($categoriaNombre) . ':
-                </td>
-                <td width="26%" align="right" style="border-top: 1.5px solid #d8b4e2; padding: 5px 8px; color: ' . ($catData['es_especie'] ? '#856404' : '#198754') . ';">
-                    ' . $subtotalTextoFila . '
-                </td>
-            </tr>
+        $catHtml .= '
+                <tr bgcolor="#f3ecf8" style="font-weight: bold; font-size: 8pt;" nobr="true">
+                    <td width="74%" colspan="2" align="right" style="border-top: 1.5px solid #d5c1e4; padding: 5px 8px; color: #4a1560;">
+                        SUBTOTAL EN ' . htmlspecialchars($categoriaNombre) . ':
+                    </td>
+                    <td width="26%" align="right" style="border-top: 1.5px solid #d5c1e4; padding: 5px 8px; color: ' . ($catData['es_especie'] ? '#92400e' : '#166534') . ';">
+                        ' . $subtotalTextoFila . '
+                    </td>
+                </tr>
+            </tbody>
         </table>' . $spacer14;
+
+        $pdf->writeHTML($catHtml, true, false, true, false, '');
     }
 
-    // Gran Total del Periodo (sin borde negro)
-    $html .= '
-    <table cellpadding="6" cellspacing="0" border="0" width="100%" bgcolor="#721896" nobr="true">
+    // Gran Total del Periodo
+    if ($pdf->GetY() > 240) {
+        $pdf->AddPage();
+    }
+    $htmlTotal = '
+    <table cellpadding="7" cellspacing="0" border="0" width="100%" bgcolor="#4a1560" style="border-left: 5px solid #c084fc;" nobr="true">
         <tr style="color: #ffffff; font-weight: bold;">
-            <td width="70%" align="left" style="font-size: 8.8pt; padding: 7px 10px;">
+            <td width="70%" align="left" style="font-size: 8.8pt; padding: 8px 10px;">
                 GRAN TOTAL GENERAL ACUMULADO EN EL PERIODO (' . $totalDonativos . ' APORTACIONES):
             </td>
-            <td width="30%" align="right" style="font-size: 11pt; padding: 7px 10px;">
+            <td width="30%" align="right" style="font-size: 11pt; padding: 8px 10px;">
                 $' . number_format($totalRecaudado, 2) . ' MXN
             </td>
         </tr>
     </table>';
+    $pdf->writeHTML($htmlTotal, true, false, true, false, '');
 }
-
-$pdf->writeHTML($html, true, false, true, false, '');
 
 // Limpiar cualquier búfer previo para evitar "Some data has already been output"
 if (ob_get_length()) {

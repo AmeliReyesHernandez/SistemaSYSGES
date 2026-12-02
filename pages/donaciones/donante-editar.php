@@ -36,6 +36,7 @@ try {
     <link href="../../assets/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="../dashboard.css" rel="stylesheet">
+    <link href="sf-forms.css" rel="stylesheet">
 
     <style>
       .bi {
@@ -145,7 +146,7 @@ try {
 
       <!-- Formulario de Edición -->
       <div class="row justify-content-center">
-        <div class="col-lg-8">
+        <div class="col-lg-11 col-xl-10">
           <div class="card-sf">
             <div class="card-sf-header">
               <span><i class="bi bi-pencil-square me-2 text-primary"></i> Modificar Información de <?= htmlspecialchars($donante['Nombre']) ?></span>
