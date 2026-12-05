@@ -5,6 +5,7 @@ require_once __DIR__ . '/../pages/seccion.php';
 
 <?php
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../includes/Sincronizar.php';
 
 // Obtener el último ID de usuario registrado
 $sql_last_user_id = "SELECT MAX(id) AS ultimo_id_usuario FROM Usuario";
@@ -20,6 +21,7 @@ if ($result_last_user_id) {
 
 // Verificar si se enviaron datos del formulario de hijos
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["cantidad_hijos"])) {
+    asegurarLineaBaseSincronizacion($conn);
     if(isset($_POST["hijos"]) && is_array($_POST["hijos"])) {
         // Consulta preparada para insertar un nuevo hijo asociado al último usuario registrado
         $sql_insert_hijo = "INSERT INTO Hijos_Usuario (ID_Usuario, Nombre, ApellidoPaterno, ApellidoMaterno, FechaNacimiento, Sexo, Escolaridad, Condicion)
@@ -49,6 +51,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["cantidad_hijos"])) {
             // Cerramos el cursor
             $stmt->closeCursor();
         }
+        sincronizarAutomaticamente($conn);
     } 
 }
 ?>

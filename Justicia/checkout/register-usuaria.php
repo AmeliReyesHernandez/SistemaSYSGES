@@ -2,8 +2,10 @@
 require_once __DIR__ . '/../pages/seccion.php';
 
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../../includes/Sincronizar.php';
 // Verificar si se ha enviado el formulario
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    asegurarLineaBaseSincronizacion($conn);
 
     // Procesar los archivos subidos
     $rutaCURP = $_FILES['rutaCURP']['name'];
@@ -326,6 +328,7 @@ try {
 
 
 
+     sincronizarAutomaticamente($conn);
      header("Location: ../pages/ver-usuaria.php?status=success");
 exit();
 } catch (PDOException $e) {

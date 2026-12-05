@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../pages/seccion.php';
 
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../includes/Sincronizar.php';
 
 if (!isset($_GET['eliminar_id']) || !is_numeric($_GET['eliminar_id'])) {
     die("ID inválido.");
@@ -11,11 +12,15 @@ $idTaller = (int) $_GET['eliminar_id'];
 
 try {
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $bajaPlataforma = prepararBajaPlataforma($conn, 'talleres', $idTaller);
 
     $stmt = $conn->prepare("DELETE FROM talleres WHERE ID_Taller = :id");
     $stmt->bindValue(':id', $idTaller, PDO::PARAM_INT);
 
     if ($stmt->execute()) {
+        if ($stmt->rowCount() > 0) {
+            enviarBajaPlataforma($bajaPlataforma);
+        }
         header("Location: ./ver-taller.php?msg=success");
         exit();
     } else {

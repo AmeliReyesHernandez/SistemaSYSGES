@@ -1,30 +1,9 @@
 <?php
-// --- 1. CONFIGURACIÓN DE LA BASE DE DATOS ---
-$host = 'localhost';
-$db = 'gesmujer_oaxaca';
-$user = 'gesmujer_sigdadmin';
-$pass = 'uU362-&Hfd';
-
-$charset = 'utf8mb4';
-
-$dsn = "mysql:host=$host;dbname=$db;charset=$charset";
-$options = [
-    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    PDO::ATTR_EMULATE_PREPARES   => false,
-];
-
-try {
-     $pdo = new PDO($dsn, $user, $pass, $options);
-} catch (\PDOException $e) {
-     http_response_code(500); // Error interno del servidor
-     // Devuelve JSON con el error para depuración
-     echo json_encode(['error' => 'Error de conexión a la BD: ' . $e->getMessage()]);
-     exit; // Detiene ejecución
-}
-
 // Establece tipo de contenido ANTES de cualquier salida
 header('Content-Type: application/json');
+
+// --- 1. CONFIGURACIÓN DE LA BASE DE DATOS (usa db/configoaxaca.php sin modificar db/) ---
+require_once __DIR__ . '/../db/configoaxaca.php';
 
 // --- 2. EL "ROUTER" INTELIGENTE ---
 $type = $_GET['type'] ?? '';
@@ -35,10 +14,13 @@ $params = !empty($query) ? ['%' . str_replace(' ', '%', $query) . '%'] : [];
 switch ($type) {
     // --- BÚSQUEDA DE REGIONES ---
     case 'region':
-        if (empty($params)) { echo json_encode([]); break; }
         try {
-            $stmt = $pdo->prepare("SELECT id_region, nombre FROM regiones WHERE nombre LIKE ? ORDER BY nombre LIMIT 5");
-            $stmt->execute($params);
+            if (empty($params)) {
+                $stmt = $pdo->query("SELECT id_region, nombre FROM regiones WHERE TRIM(nombre) <> '' AND TRIM(nombre) <> '0' ORDER BY nombre LIMIT 20");
+            } else {
+                $stmt = $pdo->prepare("SELECT id_region, nombre FROM regiones WHERE TRIM(nombre) <> '' AND TRIM(nombre) <> '0' AND nombre LIKE ? ORDER BY nombre LIMIT 20");
+                $stmt->execute($params);
+            }
             echo json_encode($stmt->fetchAll());
         } catch (\PDOException $e) {
              http_response_code(500);
@@ -48,24 +30,30 @@ switch ($type) {
 
     // --- BÚSQUEDA DE DISTRITOS (Filtro corregido) ---
     case 'distrito':
-        if (empty($params)) { echo json_encode([]); break; }
+        $hasRegion = !empty($_GET['region_id']);
+        if (empty($params) && !$hasRegion) { echo json_encode([]); break; }
         $sql = "SELECT dis.id_distrito, dis.nombre
                 FROM distritos AS dis";
         $joins = "";
-        $whereClause = " WHERE dis.nombre LIKE ?";
-        $queryParams = $params; // Copia params iniciales (el query LIKE)
+        $conditions = [];
+        $queryParams = [];
+        if (!empty($params)) {
+            $conditions[] = "dis.nombre LIKE ?";
+            $queryParams[] = $params[0];
+        }
 
         // Filtro por ID de región
-        if (!empty($_GET['region_id'])) {
+        if ($hasRegion) {
              if (!ctype_digit((string)$_GET['region_id'])) {
                  http_response_code(400); echo json_encode(['error' => 'region_id inválido']); break;
              }
              // El JOIN es necesario SOLO si filtramos por región
              $joins .= " JOIN regiones AS reg ON dis.id_region_fk = reg.id_region";
-             $whereClause .= " AND reg.id_region = ?";
+             $conditions[] = "reg.id_region = ?";
              $queryParams[] = $_GET['region_id']; // Añade region_id a los parámetros
         }
-        $sql .= $joins . $whereClause . " ORDER BY dis.nombre LIMIT 5";
+        $whereClause = !empty($conditions) ? " WHERE " . implode(" AND ", $conditions) : "";
+        $sql .= $joins . $whereClause . " ORDER BY dis.nombre LIMIT 50";
 
         try {
             $stmt = $pdo->prepare($sql);
@@ -77,14 +65,19 @@ switch ($type) {
         }
         break;
 
-    // --- BÚSQUEDA DE MUNICIPIOS (Filtro corregido y DISTINCT) ---
+    // --- BÚSQUEDA DE MUNICIPIOS (Filtro corregido y DISTINCT para los 570 municipios) ---
     case 'municipio':
-        if (empty($params)) { echo json_encode([]); break; }
+        $hasParent = !empty($_GET['distrito_id']) || !empty($_GET['region_id']);
+        if (empty($params) && !$hasParent) { echo json_encode([]); break; }
         $sql = "SELECT DISTINCT mun.id_municipio_inegi, mun.nombre
                 FROM municipios AS mun";
         $joins = "";
-        $whereClause = " WHERE mun.nombre LIKE ?";
-        $queryParams = $params;
+        $conditions = [];
+        $queryParams = [];
+        if (!empty($params)) {
+            $conditions[] = "mun.nombre LIKE ?";
+            $queryParams[] = $params[0];
+        }
 
         // Filtro por ID de distrito
         if (!empty($_GET['distrito_id'])) {
@@ -92,7 +85,7 @@ switch ($type) {
                 http_response_code(400); echo json_encode(['error' => 'distrito_id inválido']); break;
             }
             $joins .= " JOIN distritos AS dis ON mun.id_distrito_fk = dis.id_distrito";
-            $whereClause .= " AND dis.id_distrito = ?";
+            $conditions[] = "dis.id_distrito = ?";
             $queryParams[] = $_GET['distrito_id'];
         }
         // Filtro ADICIONAL por ID de región (si se busca municipio sin saber distrito)
@@ -102,11 +95,12 @@ switch ($type) {
              }
              $joins .= " JOIN distritos AS dis ON mun.id_distrito_fk = dis.id_distrito";
              $joins .= " JOIN regiones AS reg ON dis.id_region_fk = reg.id_region";
-             $whereClause .= " AND reg.id_region = ?";
+             $conditions[] = "reg.id_region = ?";
              $queryParams[] = $_GET['region_id'];
         }
 
-        $sql .= $joins . $whereClause . " ORDER BY mun.nombre LIMIT 5";
+        $whereClause = !empty($conditions) ? " WHERE " . implode(" AND ", $conditions) : "";
+        $sql .= $joins . $whereClause . " ORDER BY mun.nombre LIMIT 570";
 
         try {
             $stmt = $pdo->prepare($sql);
@@ -151,7 +145,7 @@ switch ($type) {
             $queryParams[] = $_GET['region_id'];
         }
 
-        $sql .= $joins . $whereClause . " ORDER BY asen.nombre LIMIT 10";
+        $sql .= $joins . $whereClause . " ORDER BY asen.nombre LIMIT 50";
 
         try {
             $stmt = $pdo->prepare($sql);
@@ -169,8 +163,8 @@ switch ($type) {
         $params_details = []; // Parámetros específicos para esta consulta
 
         // Nombres de columnas consistentes
-        $selectReg = "reg.id_region, reg.nombre AS region_nombre";
-        $selectDis = "dis.id_distrito, dis.nombre AS distrito_nombre";
+        $selectReg = "reg.id_region AS region_id, reg.nombre AS region_nombre";
+        $selectDis = "dis.id_distrito AS distrito_id, dis.nombre AS distrito_nombre";
         $selectMun = "mun.id_municipio_inegi AS municipio_id, mun.nombre AS municipio_nombre";
         $selectLoc = "asen.id_asentamiento AS localidad_id, asen.nombre AS localidad_nombre, asen.tipo_asentamiento, asen.codigo_postal";
 

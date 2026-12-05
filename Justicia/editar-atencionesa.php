@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../pages/seccion.php';
 
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../includes/Sincronizar.php';
 
 
 
@@ -32,6 +33,8 @@ $personal = $stmtPersonal->fetchAll(PDO::FETCH_ASSOC);
 
 // Actualizar datos
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $bajaAnterior = prepararBajaPlataforma($conn, 'detalles_atenciona', (int)$id_detalle);
+
     $sql = "UPDATE detalles_atenciona SET 
         ID_tutor = :usuario,
         ID_Personal = :personal,
@@ -75,6 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ':fecha' => $_POST['FechaRegistro'],
         ':id' => $id_detalle
     ]);
+
+    sincronizarEdicionRegistro($conn, 'detalles_atenciona', (int)$id_detalle, $bajaAnterior);
 
       header("Location: ../pages/ver-atencionesa.php?status=updated");
         exit;

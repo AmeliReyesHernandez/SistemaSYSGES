@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', function () {
     const firstNameInput = document.getElementById('persona_atendera');
+    if (!firstNameInput) return;
   
     // Agregar un listener para el evento de entrada
     firstNameInput.addEventListener('input', function () {
@@ -23,6 +24,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.addEventListener('DOMContentLoaded', function () {
     const firstNameInput = document.getElementById('persona_atendio');
+    if (!firstNameInput) return;
   
     // Agregar un listener para el evento de entrada
     firstNameInput.addEventListener('input', function () {
@@ -45,6 +47,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.addEventListener('DOMContentLoaded', function () {
     const firstNameInput = document.getElementById('motivo_atencion');
+    if (!firstNameInput) return;
   
     // Agregar un listener para el evento de entrada
     firstNameInput.addEventListener('input', function () {
@@ -68,6 +71,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.addEventListener('DOMContentLoaded', function () {
     const firstNameInput = document.getElementById('descripcion');
+    if (!firstNameInput) return;
   
     // Agregar un listener para el evento de entrada
     firstNameInput.addEventListener('input', function () {
@@ -75,7 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
       this.value = this.value.toUpperCase();
   
       // Verificar si el texto cumple con las restricciones
-      let regex = /^[a-zA-ZáéíóúÁÉÍÓÚÑ\s]{5,1000000}$/;
+      let regex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,;:\-\s]{5,}$/;
       if (!regex.test(this.value)) {
         this.setCustomValidity('Se requiere un nombre válido.');
         this.classList.add('is-invalid');

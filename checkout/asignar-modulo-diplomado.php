@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../pages/seccion.php';
 
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../includes/Sincronizar.php';
 
 // Manejar AJAX: cargar módulos del diplomado seleccionado
 if (isset($_GET['diplomado_id']) && is_numeric($_GET['diplomado_id'])) {
@@ -22,6 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["guardar_modulos"])) {
     $modulo_descripciones = $_POST['modulo_descripcion'] ?? [];
 
     try {
+        asegurarLineaBaseSincronizacion($conn);
         $conn->beginTransaction();
 
         for ($i = 0; $i < $numModulos; $i++) {
@@ -48,6 +50,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["guardar_modulos"])) {
         $stmtUpd->execute([$num, $idDiplomado]);
 
         $conn->commit();
+        sincronizarAutomaticamente($conn);
         header("Location: ../pages/ver-modulos.php?mensaje=success");
         exit();
 

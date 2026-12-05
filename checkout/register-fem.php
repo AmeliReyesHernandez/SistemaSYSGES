@@ -3,8 +3,10 @@
 
     // Incluir el archivo de configuración de la base de datos
     require_once __DIR__ . '/../db/config.php';
+    require_once __DIR__ . '/../includes/Sincronizar.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    asegurarLineaBaseSincronizacion($conn);
     // Recibir los datos del formulario
     $fecha_hecho = $_POST["fecha_hecho"];
     $nombre_victima = $_POST["nombre_victima"];
@@ -93,6 +95,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         
         // Ejecutar la consulta
         $stmt->execute();
+        sincronizarAutomaticamente($conn);
           header("Location: ../pages/ver-feminicidio.php?status=success");
 exit;
     } catch(PDOException $e) {
