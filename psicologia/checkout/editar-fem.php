@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../pages/seccion.php';
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../../includes/Sincronizar.php';
 
 // Validar ID
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
@@ -12,6 +13,8 @@ $id = (int) $_GET['id'];
 // Si se envía el formulario (actualización)
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     try {
+        $bajaAnterior = prepararBajaPlataforma($conn, 'feminicidios', $id);
+
         $sql = "UPDATE feminicidios SET 
             FechaHecho = :FechaHecho,
             NombreVictima = :NombreVictima,
@@ -89,6 +92,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             ':Numa' => $_POST['Numa'],
             ':id' => $id
         ]);
+
+        sincronizarEdicionRegistro($conn, 'feminicidios', $id, $bajaAnterior);
 
         header("Location: ../pages/ver-feminicidio.php?statuss=updated");
         exit;

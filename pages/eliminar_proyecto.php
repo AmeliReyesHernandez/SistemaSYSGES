@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../pages/seccion.php';
 
 require_once __DIR__ . '/../db/config.php'; // Ajusta la ruta si es diferente
+require_once __DIR__ . '/../includes/Sincronizar.php';
 
 // Verificar que venga el ID
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
@@ -14,6 +15,7 @@ try {
     // Conexión PDO
     $conn = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password);
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $bajaPlataforma = prepararBajaPlataforma($conn, 'proyectos', $idProyecto);
 
     // Antes de eliminar, verificar si el proyecto existe
     $check = $conn->prepare("SELECT * FROM proyectos WHERE ID_Proyecto = :id");
@@ -29,6 +31,7 @@ try {
     $stmt->bindParam(':id', $idProyecto, PDO::PARAM_INT);
 
     if ($stmt->execute()) {
+        enviarBajaPlataforma($bajaPlataforma);
         // Redirigir con mensaje de éxito
         header("Location: ./ver-proyectos.php?msg=success");
         exit();

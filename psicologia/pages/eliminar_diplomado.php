@@ -8,6 +8,7 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['role_id']) || $_SESSION['r
 }
 
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../../includes/Sincronizar.php';
 
 try {
     $conn = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password);
@@ -15,6 +16,7 @@ try {
 
     if (isset($_GET['eliminar_id'])) {
         $id = intval($_GET['eliminar_id']);
+        $bajaPlataforma = prepararBajaPlataforma($conn, 'diplomados', $id);
 
         // Primero verificar si existe
         $stmt = $conn->prepare("SELECT * FROM Diplomados WHERE ID_Diplomado = :id");
@@ -27,6 +29,7 @@ try {
             $delete->bindParam(':id', $id, PDO::PARAM_INT);
 
             if ($delete->execute()) {
+                enviarBajaPlataforma($bajaPlataforma);
                 echo '<div class="alert alert-success alert-dismissible fade show" role="alert">
                         ¡Diplomado eliminado correctamente!
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>

@@ -1,10 +1,12 @@
 <?php
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../../includes/Sincronizar.php';
 // Función para eliminar un usuario
 function eliminarUsuario($id) {
     global $conn; // Acceder a la conexión con la base de datos
 
     try {
+        $bajaPlataforma = prepararBajaPlataforma($conn, 'usuario', (int)$id);
         // Preparar y ejecutar la consulta SQL para eliminar el usuario
         $query = "DELETE FROM Usuario WHERE id = :id";
         $stmt = $conn->prepare($query);
@@ -13,6 +15,7 @@ function eliminarUsuario($id) {
 
         // Verificar si se eliminó el usuario correctamente
         if ($stmt->rowCount() > 0) {
+            enviarBajaPlataforma($bajaPlataforma);
             return true; // Éxito al eliminar el usuario
         } else {
             return false; // No se encontró el usuario con el ID proporcionado

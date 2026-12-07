@@ -4,8 +4,10 @@ require_once __DIR__ . '/../pages/seccion.php';
 
 
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../includes/Sincronizar.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    asegurarLineaBaseSincronizacion($conn);
     $nombre = $_POST["nombre"];
     $descripcion = $_POST["descripcion"];
     $fecha = $_POST["fecha"];
@@ -34,6 +36,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         // Confirmar todo
         $conn->commit();
+        sincronizarAutomaticamente($conn);
 
        header("Location: ../pages/ver-seminario.php?status=success");
 exit();

@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../pages/seccion.php';
 
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../includes/Sincronizar.php';
 
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
     die("❌ ID no válido.");
@@ -41,6 +42,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $modulo_descripciones= $_POST['modulo_descripcion'] ?? [];
 
     try {
+        asegurarLineaBaseSincronizacion($conn);
         $conn->beginTransaction();
 
         // 1) Actualizar datos del diplomado (incluye Num provisional)
@@ -60,7 +62,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
         // 4) Eliminar módulos que existían en BD pero ya no vinieron en el formulario
         $toDelete = array_diff($currentIDs, $receivedIDs);
+        $bajaModulos = [];
         if (count($toDelete) > 0) {
+            foreach ($toDelete as $idModDel) {
+                $bajaModulos[] = crearItemBajaPlataforma('talleres_modulos', 'VALLES CENTRALES', date('Y-m-d'), 'FEMENINO');
+            }
             $placeholders = implode(',', array_fill(0, count($toDelete), '?'));
             $stmtDel = $conn->prepare("DELETE FROM modulos WHERE ID_Modulo IN ($placeholders)");
             $stmtDel->execute(array_values($toDelete));
@@ -93,6 +99,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $stmtUpdNum->execute([$actualCount, $idDiplomado]);
 
         $conn->commit();
+        if (!empty($bajaModulos)) {
+            enviarBajaPlataforma($bajaModulos);
+        }
+        sincronizarAutomaticamente($conn);
 
         header("Location: ../pages/ver-diplomado.php?msg=success");
         exit;

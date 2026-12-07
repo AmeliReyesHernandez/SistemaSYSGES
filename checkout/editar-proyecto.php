@@ -4,6 +4,7 @@ require_once __DIR__ . '/../pages/seccion.php';
 
 // Incluir archivo de configuración
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../includes/Sincronizar.php';
 
 // Verificar si viene el ID del proyecto en la URL
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
@@ -21,6 +22,7 @@ try {
 
     // Si el formulario se envía (POST)
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
+        $bajaAnterior = prepararBajaPlataforma($conn, 'proyectos', (int)$idProyecto);
         $id_personal = $_POST["id_personal"];
         $nombre_proyecto = $_POST["nombre_proyecto"];
         $monto_financiamiento = $_POST["monto_financiamiento"];
@@ -53,6 +55,7 @@ try {
         $stmt->bindParam(':id', $idProyecto, PDO::PARAM_INT);
 
         if ($stmt->execute()) {
+            sincronizarEdicionRegistro($conn, 'proyectos', (int)$idProyecto, $bajaAnterior);
             $mensaje = "Proyecto actualizado correctamente";
             $tipoMensaje = "success";
         } else {
@@ -178,6 +181,7 @@ require_once __DIR__ . '/../pages/header.php';
     <select name="id_personal" class="form-select" id="id_personal" required>
     <?php
         require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../includes/Sincronizar.php';
         try {
             $conn = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);
             $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

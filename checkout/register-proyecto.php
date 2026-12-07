@@ -3,9 +3,11 @@ require_once __DIR__ . '/../pages/seccion.php';
 
 // Incluir el archivo de configuración de la base de datos
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../includes/Sincronizar.php';
 
 // Verificar si se recibieron datos del formulario
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    asegurarLineaBaseSincronizacion($conn);
     // Recibir los datos del formulario
     $id_personal = $_POST["id_personal"];
     $nombre_proyecto = $_POST["nombre_proyecto"];
@@ -34,6 +36,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         // Ejecutar la consulta
         $stmt->execute();
+        sincronizarAutomaticamente($conn);
             header("Location: ../pages/ver-proyectos.php?status=success");
 exit();
     } catch (PDOException $e) {

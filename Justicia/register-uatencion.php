@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../pages/seccion.php';
 
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../includes/Sincronizar.php';
 
 // Verificamos si se recibieron datos del formulario
 // Verificamos si se recibieron datos del formulario
@@ -24,10 +25,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $descripcion = isset($_POST["descripcion"]) ? $_POST["descripcion"] : null;
     $horas = isset($_POST["horas"]) ? $_POST["horas"] : null;
     $fecha_registro = isset($_POST["fecha_registro"]) ? $_POST["fecha_registro"] : null;
-    $donde = isset($_POST["donde"]) ? $_POST["donde"] : null; // Campo adicional
+    $donde = isset($_POST["donde"]) ? $_POST["donde"] : ''; // Campo adicional
 
  
     try {
+        asegurarLineaBaseSincronizacion($conn);
         // Preparamos la consulta SQL para insertar los datos
         $sql = "INSERT INTO detalles_atencion (ID_Usuario, ID_Personal, TipoAtencion, Modalidad, Demanda, Juzgado, NumExpediente, Auxiliar, PorcentajeAvance, Herramientas, Transtorno, Sindrome, EstadoCaso, EstadoCita, Descripcion, Horas, FechaRegistro, Donde) 
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -57,10 +59,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         // Ejecutamos la consulta
         $stmt->execute();
+        sincronizarAutomaticamente($conn);
               header("Location: ../pages/ver-atenciones.php?statuss=success");
 exit();
     } catch (PDOException $e) {
-       $conn->rollBack();
         header("Location: ../pages/ver-atenciones.php?statuss=error&msg=" . urlencode($e->getMessage()));
 exit();
     }
@@ -223,6 +225,9 @@ require_once __DIR__ . '/../pages/header.php';
         <option value="ASESORÍA PSICOLÓGICA">ASESORÍA PSICOLÓGICA</option>
         <option value="PROCEDIMIENTO LEGAL">PROCEDIMIENTO LEGAL</option> 
         <option value="ATENCIÓN PSICOLÓGICA">ATENCIÓN PSICOLÓGICA</option>
+        <option value="TERAPIA CONTINUA">TERAPIA CONTINUA (PSICOLÓGICA)</option>
+        <option value="CONTENCIÓN EN CRISIS">CONTENCIÓN EN CRISIS (PSICOLÓGICA)</option>
+        <option value="CANALIZACIÓN CLÍNICA">CANALIZACIÓN CLÍNICA (PSICOLÓGICA)</option>
         <option value="CANALIZACIÓN">CANALIZACIÓN</option>
         <option value="CITA">CITA</option>
     </select>
@@ -248,6 +253,7 @@ require_once __DIR__ . '/../pages/header.php';
         <option value="FAMILIAR">FAMILIAR</option>
         <option value="RECUPERACIÓN DE MENORES">RECUPERACIÓN DE MENORES</option>
         <option value="DIVORCIO">DIVORCIO</option>
+        <option value="GUARDA Y CUSTODIA">GUARDA Y CUSTODIA</option>
         <option value="ORDEN DE RESTRICCIÓN">ORDEN DE RESTRICCIÓN</option>
         <option value="COMPARECENCIA">COMPARECENCIA</option>
         <option value="INCIDENTES">INCIDENTES</option>
@@ -258,7 +264,7 @@ require_once __DIR__ . '/../pages/header.php';
         <option value="HOSTIGAMIENTO SEXUAL">HOSTIGAMIENTO SEXUAL</option>
         <option value="ACOSO SEXUAL">ACOSO SEXUAL</option>
         <option value="ACOSO LABORAL">ACOSO LABORAL</option>
-        <option value="ACOSO LABORAL">OTRA</option>
+        <option value="OTRA">OTRA</option>
     </select>
     <div class="invalid-feedback">Se requiere una selección válida.</div>
 
@@ -424,7 +430,7 @@ require_once __DIR__ . '/../pages/header.php';
             camposCanalizacion.style.display = "block";
         } else if (tipoAtencion === "CANALIZACIÓN") {
             camposCita.style.display = "block";
-        } else if (tipoAtencion === "ATENCIÓN PSICOLÓGICA") {
+        } else if (tipoAtencion === "ATENCIÓN PSICOLÓGICA" || tipoAtencion === "TERAPIA CONTINUA" || tipoAtencion === "CONTENCIÓN EN CRISIS" || tipoAtencion === "CANALIZACIÓN CLÍNICA") {
             camposPsicologica.style.display = "block";
         }
     }

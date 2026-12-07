@@ -45,8 +45,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Incluir el archivo de configuración de la base de datos
     require_once __DIR__ . '/../db/config.php';
+    require_once __DIR__ . '/../includes/Sincronizar.php';
 
     try {
+        asegurarLineaBaseSincronizacion($conn);
         
         // Consulta SQL para insertar los datos en la tabla Feminicidios
         $sql = "INSERT INTO feminicidios (FechaHecho, NombreVictima, ApellidoPaterno, ApellidoMaterno, LugarOrigen, edad, Ocupacion, Calle, Numero, Municipio, Region, Estado, ClaveMunicipio, AlertaGenero, IDCasoAnual, NumAveriguacion, SituacionJuridica, Desaparecida, FechaDesaparicion, LugarEncontradoCuerpo, DescripcionCuerpo, FormaMuerte, TipoArma, Causas, Descendencia, NumDescendencia, NombreAgresor, ParentescoAgresor, FuentePeriodistica, AutorNota, LinkNota, Latitud, Longitud, Sexenio, Numa) 
@@ -95,6 +97,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         
         // Ejecutar la consulta
         $stmt->execute();
+        sincronizarAutomaticamente($conn);
           header("Location: ../pages/ver-feminicidio.php?status=success");
 exit();
     } catch(PDOException $e) {
@@ -271,9 +274,21 @@ const hiddenOrigenId = document.getElementById('selected_origen_id');
 // Municipios cargados desde PHP
 const municipios = <?php echo $municipios_json; ?>;
 
+function normalizarTextoOrigen(texto) {
+    return (texto || '').toString().toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .trim();
+}
+
+function seleccionarMunicipioOrigen(m) {
+    inputOrigen.value = m.nombre;
+    hiddenOrigenId.value = m.id_municipio_inegi;
+    sugOrigen.innerHTML = '';
+}
+
 // Mostrar sugerencias mientras se escribe
 inputOrigen.addEventListener('input', function() {
-    const val = this.value.toLowerCase().trim();
+    const val = normalizarTextoOrigen(this.value);
     sugOrigen.innerHTML = '';
 
     if (!val) {
@@ -281,7 +296,7 @@ inputOrigen.addEventListener('input', function() {
         return;
     }
 
-    const filtered = municipios.filter(m => m.nombre.toLowerCase().includes(val));
+    const filtered = municipios.filter(m => normalizarTextoOrigen(m.nombre).includes(val));
 
     if (filtered.length === 0) {
         sugOrigen.innerHTML = '<div style="padding:5px;">No hay coincidencias</div>';
@@ -294,10 +309,12 @@ inputOrigen.addEventListener('input', function() {
         div.textContent = m.nombre;
         div.style.padding = '5px';
         div.style.cursor = 'pointer';
+        div.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            seleccionarMunicipioOrigen(m);
+        });
         div.addEventListener('click', () => {
-            inputOrigen.value = m.nombre;
-            hiddenOrigenId.value = m.id_municipio_inegi;
-            sugOrigen.innerHTML = '';
+            seleccionarMunicipioOrigen(m);
         });
         div.addEventListener('mouseover', () => div.style.background = '#f1f1f1');
         div.addEventListener('mouseout', () => div.style.background = '#fff');
@@ -305,9 +322,11 @@ inputOrigen.addEventListener('input', function() {
     });
 });
 
-// Ocultar sugerencias al perder el foco
-inputOrigen.addEventListener('blur', () => {
-    setTimeout(() => { sugOrigen.innerHTML = ''; }, 150);
+// Ocultar sugerencias solo al hacer clic fuera del campo o de la lista
+document.addEventListener('click', (e) => {
+    if (e.target !== inputOrigen && !sugOrigen.contains(e.target)) {
+        sugOrigen.innerHTML = '';
+    }
 });
 </script>
 
@@ -326,8 +345,8 @@ inputOrigen.addEventListener('blur', () => {
 
 
     <div class="col-sm-6">
-    <label for="ocupacion" class="form-label">Ocupación</label>
-    <select class="form-select" id="lugar_origenn" name="ocupacion" >
+    <label for="ocupacion_select" class="form-label">Ocupación</label>
+    <select class="form-select" id="ocupacion_select" name="ocupacion" >
         <option value="">--</option>
         <option value="Estudiante">Estudiante</option>
         <option value="Ama de casa">Ama de casa</option>
@@ -414,29 +433,29 @@ inputOrigen.addEventListener('blur', () => {
   <div class="invalid-feedback">Se requiere un código postal válido.</div>
 </div>
 
-        <div class="col-sm-6">
+        <div class="col-sm-6 position-relative">
 
             <label for="input_region" class="form-label">Región:</label>
             <input type="text" class="form-control" id="input_region" name="region" placeholder="Escribe para buscar región..." autocomplete="off">
-            <div class="sugerencias" id="sug_region"></div>
+            <div class="sugerencias" id="sug_region" style="display:none; border:1px solid #ccc; max-height:150px; overflow-y:auto; position:absolute; background:#fff; width:95%; z-index:1000;"></div>
         </div>
 
-        <div class="col-sm-6">
+        <div class="col-sm-6 position-relative">
             <label for="input_distrito" class="form-label">Distrito:</label>
             <input type="text" id="input_distrito" class="form-control" placeholder="Escribe para buscar distrito..." autocomplete="off">
-            <div class="sugerencias" id="sug_distrito"></div>
+            <div class="sugerencias" id="sug_distrito" style="display:none; border:1px solid #ccc; max-height:150px; overflow-y:auto; position:absolute; background:#fff; width:95%; z-index:1000;"></div>
         </div>
 
-        <div class="col-sm-6">
+        <div class="col-sm-6 position-relative">
             <label for="input_municipio" class="form-label">Municipio:</label>
             <input type="text" id="input_municipio" class="form-control" name="municipio" placeholder="Escribe para buscar municipio..." autocomplete="off">
-            <div class="sugerencias" id="sug_municipio"></div>
+            <div class="sugerencias" id="sug_municipio" style="display:none; border:1px solid #ccc; max-height:180px; overflow-y:auto; position:absolute; background:#fff; width:95%; z-index:1000;"></div>
         </div>
 
-        <div class="col-sm-6">
+        <div class="col-sm-6 position-relative">
             <label for="input_localidad" class="form-label">Localidad:</label>
             <input type="text" id="input_localidad" class="form-control"  placeholder="Escribe el nombre de la localidad..." autocomplete="off">
-            <div class="sugerencias" id="sug_localidad"></div>
+            <div class="sugerencias" id="sug_localidad" style="display:none; border:1px solid #ccc; max-height:150px; overflow-y:auto; position:absolute; background:#fff; width:95%; z-index:1000;"></div>
         </div>
 
        
@@ -474,27 +493,60 @@ inputOrigen.addEventListener('blur', () => {
 
         // --- LÓGICA DE BÚSQUEDA (keyup) ---
 
-        inputs.region.addEventListener('keyup', e => handleSearch('region', e.target.value));
-        inputs.distrito.addEventListener('keyup', e => handleSearch('distrito', e.target.value));
-        inputs.municipio.addEventListener('keyup', e => handleSearch('municipio', e.target.value));
-        inputs.localidad.addEventListener('keyup', e => handleSearch('localidad', e.target.value));
+        function limpiarSugerencia(type) {
+            if (suggestions[type]) {
+                suggestions[type].innerHTML = '';
+                suggestions[type].style.display = 'none';
+            }
+        }
+
+        function limpiarTodasSugerencias() {
+            Object.keys(suggestions).forEach(limpiarSugerencia);
+        }
+
+        inputs.region.addEventListener('input', e => handleSearch('region', e.target.value));
+        inputs.region.addEventListener('focus', e => handleSearch('region', e.target.value));
+        inputs.distrito.addEventListener('input', e => handleSearch('distrito', e.target.value));
+        inputs.distrito.addEventListener('focus', e => {
+            if (selectedIds.region.value || e.target.value.trim().length > 0) handleSearch('distrito', e.target.value);
+        });
+        inputs.municipio.addEventListener('input', e => handleSearch('municipio', e.target.value));
+        inputs.municipio.addEventListener('focus', e => {
+            if (selectedIds.distrito.value || selectedIds.region.value || e.target.value.trim().length > 0) handleSearch('municipio', e.target.value);
+        });
+        inputs.localidad.addEventListener('input', e => handleSearch('localidad', e.target.value));
+
+        document.addEventListener('click', (e) => {
+            Object.keys(suggestions).forEach(type => {
+                if (e.target !== inputs[type] && !suggestions[type].contains(e.target)) {
+                    limpiarSugerencia(type);
+                }
+            });
+        });
 
         async function handleSearch(type, query) {
-            // Limpia sugerencias si la búsqueda es muy corta o vacía
-            if (query.length < 2) {
-                suggestions[type].innerHTML = '';
-                // Si el campo se vació manualmente, también resetea su ID oculto y los hijos
-                if (query.length === 0) {
-                     if(selectedIds[type]) {
-                        selectedIds[type].value = '';
-                    }
-                    resetChildren(type);
+            const qTrim = (query || '').trim();
+            const permiteVacio =
+                type === 'region' ||
+                (type === 'distrito' && selectedIds.region.value !== '') ||
+                (type === 'municipio' && (selectedIds.region.value !== '' || selectedIds.distrito.value !== ''));
+
+            // Limpia sugerencias si está vacío sin filtro padre
+            if (qTrim.length === 0 && !permiteVacio) {
+                limpiarSugerencia(type);
+                if (selectedIds[type]) {
+                    selectedIds[type].value = '';
                 }
+                resetChildren(type);
                 return;
             }
 
+            if (qTrim.length === 0 && selectedIds[type]) {
+                selectedIds[type].value = '';
+            }
+
             // Construye parámetros base
-            const params = new URLSearchParams({ type: type, q: query });
+            const params = new URLSearchParams({ type: type, q: qTrim });
 
             // --- Lógica de filtrado en cascada ---
             // Añade IDs de niveles superiores a los parámetros si existen
@@ -521,14 +573,16 @@ inputOrigen.addEventListener('blur', () => {
                  // Verifica si la respuesta JSON contiene un error del backend
                  if (data.error) {
                     console.error("Error del backend:", data.error);
-                    suggestions[type].innerHTML = `<div>Error: ${data.error}</div>`; // Muestra error en sugerencias
+                    suggestions[type].innerHTML = `<div style="padding:5px;">Error: ${data.error}</div>`;
+                    suggestions[type].style.display = 'block';
                  } else {
                     mostrarSugerencias(type, data); // Muestra sugerencias si todo ok
                  }
             } catch (error) {
                 // Captura errores de red o de parseo JSON
                 console.error("Error en fetch o procesando JSON:", error);
-                suggestions[type].innerHTML = `<div>Error al buscar: ${error.message}</div>`; // Muestra error
+                suggestions[type].innerHTML = `<div style="padding:5px;">Error al buscar: ${error.message}</div>`;
+                suggestions[type].style.display = 'block';
             }
         }
 
@@ -540,11 +594,13 @@ inputOrigen.addEventListener('blur', () => {
             // Verifica si data es un array; si no, muestra mensaje o error
             if (!Array.isArray(data)) {
                  console.warn("La respuesta de la API no es un array:", data);
-                 sugBox.innerHTML = '<div>No se recibieron sugerencias válidas.</div>';
+                 sugBox.innerHTML = '<div style="padding:5px;">No se recibieron sugerencias válidas.</div>';
+                 sugBox.style.display = 'block';
                  return;
             }
             if (data.length === 0) {
-                 sugBox.innerHTML = '<div>No hay coincidencias.</div>';
+                 sugBox.innerHTML = '<div style="padding:5px;">No hay coincidencias</div>';
+                 sugBox.style.display = 'block';
                  return;
             }
 
@@ -554,23 +610,31 @@ inputOrigen.addEventListener('blur', () => {
                 // Determina el ID correcto a usar según el tipo y los nombres de columna de tu API
                 let id_value = item.id_region || item.id_distrito || item.id_municipio_inegi || item.id_asentamiento;
 
-                // Asegura que item.nombre exista antes de usarlo
-                div.innerHTML = `<strong>${item.nombre || 'Nombre no disponible'}</strong>`;
+                div.textContent = item.nombre || 'Nombre no disponible';
+                div.style.padding = '5px';
+                div.style.cursor = 'pointer';
 
                 // Añadir info extra si es localidad (asentamiento)
                 if (type === 'localidad' && item.tipo_asentamiento) {
-                     div.innerHTML += `<small>${item.tipo_asentamiento} - CP: ${item.codigo_postal || 'N/A'}</small>`;
+                     div.textContent += ` (${item.tipo_asentamiento} - CP: ${item.codigo_postal || 'N/A'})`;
                 }
 
                 // Añade el listener SOLO si id_value es válido
                 if (id_value !== undefined && id_value !== null) {
-                    // Pasamos type, el objeto item completo y el id_value extraído
-                    div.addEventListener('click', () => handleSuggestionClick(type, item, id_value));
+                    const seleccionar = (e) => {
+                        if (e) e.preventDefault();
+                        handleSuggestionClick(type, item, id_value);
+                    };
+                    div.addEventListener('mousedown', seleccionar);
+                    div.addEventListener('click', seleccionar);
                 } else {
                     console.warn("Item sin ID válido encontrado:", item); // Advertencia si un item no tiene ID
                 }
+                div.addEventListener('mouseover', () => div.style.background = '#f1f1f1');
+                div.addEventListener('mouseout', () => div.style.background = '#fff');
                 sugBox.appendChild(div);
             });
+            sugBox.style.display = 'block';
         }
 
         // --- FUNCIÓN genérica para manejar clic en sugerencia (ACTUALIZADA) ---
@@ -578,7 +642,7 @@ inputOrigen.addEventListener('blur', () => {
             console.log(`Clic en sugerencia - Tipo: ${type}, ID: ${id}, Nombre: ${itemData.nombre}`); // <-- DEBUG
 
             // 1. Limpiar todas las cajas de sugerencias
-            Object.values(suggestions).forEach(sug => sug.innerHTML = '');
+            limpiarTodasSugerencias();
 
             // 2. Ocultar el panel de detalles (se mostrará después si aplica)
             document.getElementById('detalles').style.display = 'none';
@@ -717,7 +781,7 @@ if (details.municipio_id !== undefined && details.municipio_nombre !== undefined
                         selectedIds[childType].value = ''; // Limpia ID oculto
                     }
                      if (suggestions[childType]) {
-                        suggestions[childType].innerHTML = ''; // Limpia sugerencias hijas
+                        limpiarSugerencia(childType); // Limpia sugerencias hijas
                     }
                 }
              }
@@ -735,7 +799,7 @@ if (details.municipio_id !== undefined && details.municipio_nombre !== undefined
          function resetFields() {
              Object.values(inputs).forEach(input => input.value = '');
              Object.values(selectedIds).forEach(hidden => hidden.value = '');
-             Object.values(suggestions).forEach(sug => sug.innerHTML = ''); // Limpia todas las sugerencias
+             limpiarTodasSugerencias(); // Limpia todas las sugerencias
              document.getElementById('detalles').style.display = 'none';
              console.log("Todos los campos reseteados."); // <-- DEBUG
         }

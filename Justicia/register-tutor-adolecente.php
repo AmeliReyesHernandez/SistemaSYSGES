@@ -2,8 +2,10 @@
 require_once __DIR__ . '/../pages/seccion.php';
 
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../includes/Sincronizar.php';
 // Verificar si se ha enviado el formulario
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    asegurarLineaBaseSincronizacion($conn);
 
     // Procesar los archivos subidos
     $rutaCURP = $_FILES['rutaCURP']['name'];
@@ -470,6 +472,7 @@ try {
 
 
 
+     sincronizarAutomaticamente($conn);
      header("Location: ../pages/ver-usuario-adolecente.php?status=success");
 exit();
 } catch (PDOException $e) {
@@ -3887,14 +3890,14 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
 
     <div class="col-sm-6">
-    <label for="birthdate" class="form-label">Fecha de Nacimiento:</label>
-    <input type="date" class="form-control" id="birthdate" name="fechaNacimiento2" placeholder="">
+    <label for="birthdate2" class="form-label">Fecha de Nacimiento:</label>
+    <input type="date" class="form-control" id="birthdate2" name="fechaNacimiento2" placeholder="">
     <div class="invalid-feedback">Se requiere una fecha de nacimiento válida.</div>
 </div>
 
 <div class="col-sm-6">
-    <label for="age" class="form-label">Edad:</label>
-    <input type="number" class="form-control" id="age" name="edad2" placeholder="La edad aparecerá aquí">
+    <label for="age2" class="form-label">Edad:</label>
+    <input type="number" class="form-control" id="age2" name="edad2" placeholder="La edad aparecerá aquí">
 </div>
     
     <div class="col-sm-6">
@@ -5583,17 +5586,37 @@ function mostrarCampoApoyo(mostrar) {
 </script>
 
 <script>
-    document.getElementById('birthdate').addEventListener('change', function () {
-    var birthdate = new Date(this.value);
-    var today = new Date();
-    var age = today.getFullYear() - birthdate.getFullYear();
-    var m = today.getMonth() - birthdate.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birthdate.getDate())) {
-        age--;
-    }
-    document.getElementById('age').value = age;
-});
+    function vincularCalculoEdad(birthdateId, ageId) {
+        var birthInput = document.getElementById(birthdateId);
+        var ageInput = document.getElementById(ageId);
+        if (!birthInput || !ageInput) return;
 
+        function actualizarEdad() {
+            var val = (birthInput.value || '').trim();
+            if (!val) {
+                ageInput.value = '';
+                return;
+            }
+            var parts = val.split('-');
+            if (parts.length !== 3) return;
+            var year = parseInt(parts[0], 10);
+            var month = parseInt(parts[1], 10) - 1;
+            var day = parseInt(parts[2], 10);
+            var today = new Date();
+            var age = today.getFullYear() - year;
+            var m = today.getMonth() - month;
+            if (m < 0 || (m === 0 && today.getDate() < day)) {
+                age--;
+            }
+            ageInput.value = isNaN(age) || age < 0 ? '' : age;
+        }
+
+        birthInput.addEventListener('change', actualizarEdad);
+        birthInput.addEventListener('input', actualizarEdad);
+    }
+
+    vincularCalculoEdad('birthdate', 'age');
+    vincularCalculoEdad('birthdate2', 'age2');
 </script>
     </body>
         </html>

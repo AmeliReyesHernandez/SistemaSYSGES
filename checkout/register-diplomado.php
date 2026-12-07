@@ -1,8 +1,10 @@
 <?php
 require_once __DIR__ . '/../pages/seccion.php';
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../includes/Sincronizar.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    asegurarLineaBaseSincronizacion($conn);
 
     $nombreDiplomado = $_POST["nombre_diplomado"];
     $descripcion = $_POST["descripcion"];
@@ -38,6 +40,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         $conn->commit();
+        sincronizarAutomaticamente($conn);
 
         header("Location: ../pages/ver-diplomado.php?status=success");
         exit();
@@ -292,8 +295,10 @@ require_once __DIR__ . '/../pages/seccion.php';
 
 
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../includes/Sincronizar.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    asegurarLineaBaseSincronizacion($conn);
   
     $nombreDiplomado = $_POST["nombre_diplomado"];
     $descripcion = $_POST["descripcion"];
@@ -340,6 +345,7 @@ if (isset($_POST["seccion_fecha"]) && is_array($_POST["seccion_fecha"])) {
 
 
         $conn->commit();
+        sincronizarAutomaticamente($conn);
 
    
 header("Location: ../pages/ver-diplomado.php?status=success");

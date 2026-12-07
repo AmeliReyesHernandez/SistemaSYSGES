@@ -3,6 +3,7 @@ require_once __DIR__ . '/../pages/seccion.php';
 
 
 require_once __DIR__ . '/../db/config.php';
+require_once __DIR__ . '/../includes/Sincronizar.php';
 
 
 
@@ -34,10 +35,14 @@ $tipoMensaje = "";
     $descripcion = isset($_POST["descripcion"]) ? $_POST["descripcion"] : null;
     $horas = isset($_POST["horas"]) ? $_POST["horas"] : null;
     $fecha_registro = isset($_POST["fecha_registro"]) ? $_POST["fecha_registro"] : null;
-    $donde = isset($_POST["donde"]) ? $_POST["donde"] : null; // Campo adicional
+    $donde = isset($_POST["donde"]) ? $_POST["donde"] : ''; // Campo adicional
 
- 
+    if (empty($id_usuario) || empty($id_personal)) {
+        $mensaje = "Selecciona una usuaria y un especialista de la lista.";
+        $tipoMensaje = "error";
+    } else {
     try {
+        asegurarLineaBaseSincronizacion($conn);
         // Preparamos la consulta SQL para insertar los datos
         $sql = "INSERT INTO detalles_atenciona (ID_tutor, ID_Personal, TipoAtencion, Modalidad, Demanda, Juzgado, NumExpediente, Auxiliar, PorcentajeAvance, Herramientas, Transtorno, Sindrome, EstadoCaso, EstadoCita, Descripcion, Horas, FechaRegistro, Donde) 
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -68,6 +73,7 @@ $tipoMensaje = "";
         // Ejecutamos la consulta
       //Ejecutamos la consulta
           if ($stmt->execute()) {
+            sincronizarAutomaticamente($conn);
             $mensaje = "Atencion Registrada correctamente";
             $tipoMensaje = "success";
         } else {
@@ -79,6 +85,7 @@ $tipoMensaje = "";
         $mensaje = "Error " . $e->getMessage() . "";
             $tipoMensaje = "error";
        
+    }
     }
 
     // Cerramos la conexión
@@ -288,6 +295,9 @@ document.addEventListener("DOMContentLoaded", () => {
         <option value="ASESORÍA PSICOLÓGICA">ASESORÍA PSICOLÓGICA</option>
         <option value="PROCEDIMIENTO LEGAL">PROCEDIMIENTO LEGAL</option> 
         <option value="ATENCIÓN PSICOLÓGICA">ATENCIÓN PSICOLÓGICA</option>
+        <option value="TERAPIA CONTINUA">TERAPIA CONTINUA (PSICOLÓGICA)</option>
+        <option value="CONTENCIÓN EN CRISIS">CONTENCIÓN EN CRISIS (PSICOLÓGICA)</option>
+        <option value="CANALIZACIÓN CLÍNICA">CANALIZACIÓN CLÍNICA (PSICOLÓGICA)</option>
         <option value="CANALIZACIÓN">CANALIZACIÓN</option>
         <option value="CITA">CITA</option>
     </select>
@@ -313,6 +323,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <option value="FAMILIAR">FAMILIAR</option>
         <option value="RECUPERACIÓN DE MENORES">RECUPERACIÓN DE MENORES</option>
         <option value="DIVORCIO">DIVORCIO</option>
+        <option value="GUARDA Y CUSTODIA">GUARDA Y CUSTODIA</option>
         <option value="ORDEN DE RESTRICCIÓN">ORDEN DE RESTRICCIÓN</option>
         <option value="COMPARECENCIA">COMPARECENCIA</option>
         <option value="INCIDENTES">INCIDENTES</option>
@@ -323,7 +334,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <option value="HOSTIGAMIENTO SEXUAL">HOSTIGAMIENTO SEXUAL</option>
         <option value="ACOSO SEXUAL">ACOSO SEXUAL</option>
         <option value="ACOSO LABORAL">ACOSO LABORAL</option>
-        <option value="ACOSO LABORAL">OTRA</option>
+        <option value="OTRA">OTRA</option>
     </select>
     <div class="invalid-feedback">Se requiere una selección válida.</div>
 
@@ -489,7 +500,7 @@ document.addEventListener("DOMContentLoaded", () => {
             camposCanalizacion.style.display = "block";
         } else if (tipoAtencion === "CANALIZACIÓN") {
             camposCita.style.display = "block";
-        } else if (tipoAtencion === "ATENCIÓN PSICOLÓGICA") {
+        } else if (tipoAtencion === "ATENCIÓN PSICOLÓGICA" || tipoAtencion === "TERAPIA CONTINUA" || tipoAtencion === "CONTENCIÓN EN CRISIS" || tipoAtencion === "CANALIZACIÓN CLÍNICA") {
             camposPsicologica.style.display = "block";
         }
     }
