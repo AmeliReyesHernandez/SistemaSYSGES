@@ -707,48 +707,118 @@ try {
 
                   <!-- Columna derecha: Datos Fiscales (CFDI 4.0 / SAT) -->
                   <div class="col-lg-6">
-                    <div class="sf-act-section-hdr justify-content-between mb-2" data-bs-toggle="collapse" data-bs-target="#fd_col_fiscal">
-                      <span><i class="bi bi-chevron-down me-1"></i> Datos Fiscales (Deducibles de Impuestos / SAT)</span>
-                      <span id="fd_badge_fiscal_estado" class="badge bg-white text-secondary border" style="font-size: 0.72rem;">Sin datos fiscales</span>
+                    <div class="sf-act-section-hdr justify-content-between mb-2">
+                      <span role="button" class="flex-grow-1" data-bs-toggle="collapse" data-bs-target="#fd_col_fiscal">
+                        <i class="bi bi-chevron-down me-1"></i> Datos Fiscales (Deducibles de Impuestos / SAT)
+                      </span>
+                      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                        <span id="fd_badge_fiscal_estado" class="badge bg-white text-secondary border" style="font-size: 0.72rem;">Sin datos fiscales</span>
+                        <button type="button" id="fd_btn_editar_fiscal" class="btn btn-sm btn-outline-purple py-0 px-2" style="font-size:.74rem;" onclick="toggleEditarFiscalFicha(true)" title="Editar datos fiscales">
+                          <i class="bi bi-pencil me-1"></i>Editar
+                        </button>
+                      </div>
                     </div>
                     <div class="collapse show" id="fd_col_fiscal">
                       <div class="sf-detail-card">
-                        <div class="row g-3">
-                          <div class="col-md-6">
-                            <div class="sf-field-item">
-                              <span class="sf-field-label">Razón Social Fiscal</span>
-                              <span class="sf-field-value" id="fd_razon_social">-</span>
+                        <div id="fd_fiscal_vista">
+                          <div class="row g-3">
+                            <div class="col-md-6">
+                              <div class="sf-field-item">
+                                <span class="sf-field-label">Razón Social Fiscal</span>
+                                <span class="sf-field-value" id="fd_razon_social">-</span>
+                              </div>
+                            </div>
+                            <div class="col-md-6">
+                              <div class="sf-field-item">
+                                <span class="sf-field-label">RFC</span>
+                                <span class="sf-field-value font-monospace" id="fd_rfc_completo">-</span>
+                                <span class="badge bg-light text-secondary border ms-1" style="font-size:.7rem;" id="fd_tipo_persona">-</span>
+                              </div>
+                            </div>
+                            <div class="col-md-6">
+                              <div class="sf-field-item">
+                                <span class="sf-field-label">Código Postal Fiscal (SAT)</span>
+                                <span class="sf-field-value" id="fd_cp_fiscal">-</span>
+                              </div>
+                            </div>
+                            <div class="col-md-6">
+                              <div class="sf-field-item">
+                                <span class="sf-field-label">Régimen Fiscal</span>
+                                <span class="sf-field-value" id="fd_regimen">-</span>
+                              </div>
+                            </div>
+                            <div class="col-md-6">
+                              <div class="sf-field-item">
+                                <span class="sf-field-label">Uso de CFDI</span>
+                                <span class="sf-field-value" id="fd_uso_cfdi">-</span>
+                              </div>
+                            </div>
+                            <div class="col-md-6">
+                              <div class="sf-field-item">
+                                <span class="sf-field-label">Correo de Facturación</span>
+                                <span class="sf-field-value" id="fd_email_fiscal">-</span>
+                              </div>
                             </div>
                           </div>
-                          <div class="col-md-6">
-                            <div class="sf-field-item">
-                              <span class="sf-field-label">RFC</span>
-                              <span class="sf-field-value font-monospace" id="fd_rfc_completo">-</span>
-                              <span class="badge bg-light text-secondary border ms-1" style="font-size:.7rem;" id="fd_tipo_persona">-</span>
+                        </div>
+
+                        <div id="fd_fiscal_form" class="d-none">
+                          <div class="row g-2">
+                            <div class="col-md-4">
+                              <label class="form-label mb-1 text-muted" style="font-size:.74rem;font-weight:600;">Tipo de Persona</label>
+                              <select class="form-select form-select-sm" id="fd_edit_tipo_persona">
+                                <option value="Fisica">Persona Física</option>
+                                <option value="Moral">Persona Moral</option>
+                              </select>
                             </div>
-                          </div>
-                          <div class="col-md-6">
-                            <div class="sf-field-item">
-                              <span class="sf-field-label">Código Postal Fiscal (SAT)</span>
-                              <span class="sf-field-value" id="fd_cp_fiscal">-</span>
+                            <div class="col-md-4">
+                              <label class="form-label mb-1 text-muted" style="font-size:.74rem;font-weight:600;">RFC</label>
+                              <input type="text" class="form-control form-control-sm text-uppercase font-monospace" id="fd_edit_rfc" maxlength="13" placeholder="XAXX010101000">
                             </div>
-                          </div>
-                          <div class="col-md-6">
-                            <div class="sf-field-item">
-                              <span class="sf-field-label">Régimen Fiscal</span>
-                              <span class="sf-field-value" id="fd_regimen">-</span>
+                            <div class="col-md-4">
+                              <label class="form-label mb-1 text-muted" style="font-size:.74rem;font-weight:600;">C.P. Fiscal (SAT)</label>
+                              <input type="text" class="form-control form-control-sm" id="fd_edit_cp_fiscal" maxlength="5" inputmode="numeric" placeholder="68000">
                             </div>
-                          </div>
-                          <div class="col-md-6">
-                            <div class="sf-field-item">
-                              <span class="sf-field-label">Uso de CFDI</span>
-                              <span class="sf-field-value" id="fd_uso_cfdi">-</span>
+                            <div class="col-12">
+                              <label class="form-label mb-1 text-muted" style="font-size:.74rem;font-weight:600;">Razón Social Fiscal</label>
+                              <input type="text" class="form-control form-control-sm" id="fd_edit_razon_social" placeholder="Nombre completo o Razón Social">
                             </div>
-                          </div>
-                          <div class="col-md-6">
-                            <div class="sf-field-item">
-                              <span class="sf-field-label">Correo de Facturación</span>
-                              <span class="sf-field-value" id="fd_email_fiscal">-</span>
+                            <div class="col-md-6">
+                              <label class="form-label mb-1 text-muted" style="font-size:.74rem;font-weight:600;">Régimen Fiscal (SAT)</label>
+                              <select class="form-select form-select-sm" id="fd_edit_regimen">
+                                <option value="">Seleccione el régimen fiscal...</option>
+                                <option value="601 - General de Ley Personas Morales">601 - General de Ley Personas Morales</option>
+                                <option value="603 - Personas Morales con Fines no Lucrativos">603 - Personas Morales con Fines no Lucrativos</option>
+                                <option value="605 - Sueldos y Salarios e Ingresos Asimilados a Salarios">605 - Sueldos y Salarios e Ingresos Asimilados</option>
+                                <option value="606 - Arrendamiento">606 - Arrendamiento</option>
+                                <option value="611 - Ingresos por Dividendos">611 - Ingresos por Dividendos</option>
+                                <option value="612 - Personas Físicas con Actividades Empresariales y Profesionales">612 - Actividades Empresariales y Profesionales</option>
+                                <option value="614 - Ingresos por intereses">614 - Ingresos por intereses</option>
+                                <option value="616 - Sin obligaciones fiscales">616 - Sin obligaciones fiscales</option>
+                                <option value="621 - Incorporación Fiscal">621 - Incorporación Fiscal</option>
+                                <option value="625 - Régimen de las Actividades Empresariales con ingresos a través de Plataformas Tecnológicas">625 - Plataformas Tecnológicas</option>
+                                <option value="626 - Régimen Simplificado de Confianza (RESICO)">626 - Régimen Simplificado de Confianza (RESICO)</option>
+                                <option value="626 - Régimen Simplificado de Confianza (RESICO Moral)">626 - RESICO (Personas Morales)</option>
+                              </select>
+                            </div>
+                            <div class="col-md-6">
+                              <label class="form-label mb-1 text-muted" style="font-size:.74rem;font-weight:600;">Uso de CFDI</label>
+                              <select class="form-select form-select-sm" id="fd_edit_uso_cfdi">
+                                <option value="D04 - Donativos">D04 - Donativos</option>
+                                <option value="G03 - Gastos en general">G03 - Gastos en general</option>
+                                <option value="S01 - Sin efectos fiscales">S01 - Sin efectos fiscales</option>
+                                <option value="CP01 - Pagos">CP01 - Pagos</option>
+                              </select>
+                            </div>
+                            <div class="col-12">
+                              <label class="form-label mb-1 text-muted" style="font-size:.74rem;font-weight:600;">Correo de Facturación</label>
+                              <input type="email" class="form-control form-control-sm" id="fd_edit_email_fiscal" placeholder="facturacion@correo.com">
+                            </div>
+                            <div class="col-12 text-end mt-2 pt-2 border-top">
+                              <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick="toggleEditarFiscalFicha(false)">Cancelar</button>
+                              <button type="button" class="btn btn-sm btn-purple fw-semibold px-3" id="fd_btn_guardar_fiscal" onclick="guardarDatosFiscalesFicha()">
+                                <i class="bi bi-check2 me-1"></i>Guardar Datos Fiscales
+                              </button>
                             </div>
                           </div>
                         </div>
@@ -1111,6 +1181,8 @@ try {
             document.getElementById('fd_domicilio').innerText = [d.Domicilio, d.Ciudad, d.Estado].filter(Boolean).join(', ') || 'No registrado';
 
             // Datos fiscales
+            window.fdDonanteActual = d;
+            toggleEditarFiscalFicha(false);
             const tieneFiscal = (d.RFC && d.RFC.trim() !== '') || (d.RazonSocialFiscal && d.RazonSocialFiscal.trim() !== '');
             const badgeFiscal = document.getElementById('fd_badge_fiscal_estado');
             if (badgeFiscal) {
@@ -1383,6 +1455,67 @@ try {
 
         renderizarProximasVencidas();
         renderizarActividadTimeline();
+      }
+
+      function toggleEditarFiscalFicha(editar) {
+        const vista = document.getElementById('fd_fiscal_vista');
+        const form = document.getElementById('fd_fiscal_form');
+        const btn = document.getElementById('fd_btn_editar_fiscal');
+        if (!vista || !form) return;
+
+        if (editar) {
+          const d = window.fdDonanteActual || {};
+          document.getElementById('fd_edit_tipo_persona').value = d.TipoPersonaFiscal === 'Moral' ? 'Moral' : 'Fisica';
+          document.getElementById('fd_edit_rfc').value = d.RFC || '';
+          document.getElementById('fd_edit_cp_fiscal').value = d.CodigoPostalFiscal || '';
+          document.getElementById('fd_edit_razon_social').value = d.RazonSocialFiscal || '';
+          document.getElementById('fd_edit_regimen').value = d.RegimenFiscal || '';
+          document.getElementById('fd_edit_uso_cfdi').value = d.UsoCFDI || 'D04 - Donativos';
+          document.getElementById('fd_edit_email_fiscal').value = d.EmailFiscal || '';
+
+          vista.classList.add('d-none');
+          form.classList.remove('d-none');
+          if (btn) btn.classList.add('d-none');
+          const colFiscal = document.getElementById('fd_col_fiscal');
+          if (colFiscal && !colFiscal.classList.contains('show')) {
+            bootstrap.Collapse.getOrCreateInstance(colFiscal, { toggle: false }).show();
+          }
+        } else {
+          form.classList.add('d-none');
+          vista.classList.remove('d-none');
+          if (btn) btn.classList.remove('d-none');
+        }
+      }
+
+      function guardarDatosFiscalesFicha() {
+        if (!currentDonanteId) return;
+        const btn = document.getElementById('fd_btn_guardar_fiscal');
+        const fd = new FormData();
+        fd.append('id_donante', currentDonanteId);
+        fd.append('tipo_persona_fiscal', document.getElementById('fd_edit_tipo_persona').value);
+        fd.append('rfc', document.getElementById('fd_edit_rfc').value.trim().toUpperCase());
+        fd.append('codigo_postal_fiscal', document.getElementById('fd_edit_cp_fiscal').value.trim());
+        fd.append('razon_social_fiscal', document.getElementById('fd_edit_razon_social').value.trim());
+        fd.append('regimen_fiscal', document.getElementById('fd_edit_regimen').value);
+        fd.append('uso_cfdi', document.getElementById('fd_edit_uso_cfdi').value);
+        fd.append('email_fiscal', document.getElementById('fd_edit_email_fiscal').value.trim());
+
+        if (btn) btn.disabled = true;
+        fetch('acciones/actualizar-fiscales-donante.php', { method: 'POST', body: fd })
+          .then(r => r.json())
+          .then(res => {
+            if (btn) btn.disabled = false;
+            if (!res.success) {
+              Swal.fire({ icon: 'warning', title: 'Revisa los datos', text: res.error || 'No se pudieron actualizar los datos fiscales.' });
+              return;
+            }
+            Swal.fire({ icon: 'success', title: 'Datos fiscales actualizados', timer: 1400, showConfirmButton: false });
+            verFichaDonante(currentDonanteId);
+          })
+          .catch(() => {
+            if (btn) btn.disabled = false;
+            Swal.fire({ icon: 'error', title: 'Error', text: 'Error de conexión al guardar datos fiscales.' });
+          });
       }
 
       function abrirFormActividad(tipo) {

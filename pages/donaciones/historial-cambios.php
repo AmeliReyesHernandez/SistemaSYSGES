@@ -162,8 +162,9 @@ function renderDescripcionMovimiento($h) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="auto">
   <head>
+    <script src="../../assets/js/color-modes.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Historial de Actividades - Donaciones GESMujer</title>
@@ -369,7 +370,7 @@ function renderDescripcionMovimiento($h) {
                   </div>
                 </div>
                 <div class="col-md-3 col-sm-3">
-                  <select id="filtroEntidad" class="form-select" onchange="buscarHistorial()">
+                  <select id="filtroEntidad" class="form-select" onchange="paginaActual=1;buscarHistorial()">
                     <option value="">Todas las Secciones / Módulos</option>
                     <option value="Donante" <?= $filtroEntidad === 'Donante' ? 'selected' : '' ?>>Donantes</option>
                     <option value="Donativo" <?= $filtroEntidad === 'Donativo' ? 'selected' : '' ?>>Donativos</option>
@@ -377,7 +378,7 @@ function renderDescripcionMovimiento($h) {
                   </select>
                 </div>
                 <div class="col-md-3 col-sm-3">
-                  <select id="filtroAccion" class="form-select" onchange="buscarHistorial()">
+                  <select id="filtroAccion" class="form-select" onchange="paginaActual=1;buscarHistorial()">
                     <option value="">Todos los Tipos de Acción</option>
                     <option value="Registro" <?= $filtroAccion === 'Registro' ? 'selected' : '' ?>>Nuevo Registro / Alta</option>
                     <option value="Modificación" <?= $filtroAccion === 'Modificación' ? 'selected' : '' ?>>Modificación de Datos</option>
@@ -814,7 +815,7 @@ function renderDescripcionMovimiento($h) {
 
       function renderizarResultados(data) {
         document.getElementById('contadorTotal').textContent = data.totalRegistros.toLocaleString();
-        document.getElementById('paginaLabel').textContent  = `PÃ¡gina ${data.pagina} de ${Math.max(1, data.totalPaginas)}`;
+        document.getElementById('paginaLabel').textContent  = `Página ${data.pagina} de ${Math.max(1, data.totalPaginas)}`;
 
         const tbody = document.getElementById('tbodyHistorial');
         if (!data.historial || data.historial.length === 0) {
@@ -1036,7 +1037,7 @@ function renderDescripcionMovimiento($h) {
           panelCambio.style.display = 'none';
         }
 
-        new bootstrap.Modal(document.getElementById('modalDetalleAuditoria')).show();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDetalleAuditoria')).show();
       }
 
       function escHtml(str) {
