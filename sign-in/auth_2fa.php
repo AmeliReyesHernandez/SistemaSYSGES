@@ -147,64 +147,87 @@ function enviarCodigo2FA(string $emailDestino, string $nombreDestino, string $co
         return ['success' => false, 'error' => 'El usuario no tiene un correo electrónico válido registrado.'];
     }
 
-    try {
-        $mail = new PHPMailer(true);
-        $mail->isSMTP();
-        $mail->Host       = 'smtp.gmail.com';
-        $mail->SMTPAuth   = true;
-        $mail->Username   = 'Administrador@gesmujer.org';
-        $mail->Password   = 'nznc jsjr toqn gqis';
-        $mail->SMTPSecure = 'ssl';
-        $mail->Port       = 465;
-        $mail->CharSet    = 'UTF-8';
-        $mail->Timeout    = 15;
-
-        $mail->SMTPOptions = [
-            'ssl' => [
-                'verify_peer'       => false,
-                'verify_peer_name'  => false,
-                'allow_self_signed' => true,
-            ],
-        ];
-
-        $mail->setFrom($mail->Username, 'GESMujer Oaxaca - Seguridad SySGES');
-        $mail->addAddress($emailDestino, $nombreDestino);
-        $mail->isHTML(true);
-        $mail->Subject = 'Código de verificación de acceso - SySGES';
-
-        $nombreSeguro = htmlspecialchars($nombreDestino ?: 'Usuario', ENT_QUOTES, 'UTF-8');
-        $codigoSeguro = htmlspecialchars($codigo, ENT_QUOTES, 'UTF-8');
-
-        $mail->Body = "
-            <div style='background-color:#f6f2fa;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;'>
-                <div style='max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e6d8f2;border-radius:10px;overflow:hidden;box-shadow:0 4px 14px rgba(114,24,150,0.08);'>
-                    <div style='background:#721896;color:#ffffff;padding:18px 24px;text-align:center;'>
-                        <div style='font-size:16px;font-weight:bold;letter-spacing:0.4px;'>SySGES &bull; GESMujer</div>
-                        <div style='font-size:12px;opacity:0.9;margin-top:2px;'>Verificación de inicio de sesión</div>
+    $nombreSeguro = htmlspecialchars($nombreDestino ?: 'Usuario', ENT_QUOTES, 'UTF-8');
+    $codigoSeguro = htmlspecialchars($codigo, ENT_QUOTES, 'UTF-8');
+    $cuerpoHtml = "
+        <div style='background-color:#f6f2fa;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;'>
+            <div style='max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e6d8f2;border-radius:10px;overflow:hidden;box-shadow:0 4px 14px rgba(114,24,150,0.08);'>
+                <div style='background:#721896;color:#ffffff;padding:18px 24px;text-align:center;'>
+                    <div style='font-size:16px;font-weight:bold;letter-spacing:0.4px;'>SySGES &bull; GESMujer</div>
+                    <div style='font-size:12px;opacity:0.9;margin-top:2px;'>Verificación de inicio de sesión</div>
+                </div>
+                <div style='padding:26px 28px;color:#1f2937;line-height:1.6;'>
+                    <p style='margin:0 0 12px 0;font-size:14.5px;'>Hola <strong>{$nombreSeguro}</strong>,</p>
+                    <p style='margin:0 0 18px 0;font-size:14px;color:#4b5563;'>
+                        Recibimos una solicitud para iniciar sesión en tu cuenta. Usa el siguiente código de verificación para completar tu acceso:
+                    </p>
+                    <div style='background:#f8f5fa;border:1px dashed #721896;border-radius:8px;padding:16px;text-align:center;margin:0 0 18px 0;'>
+                        <span style='font-size:28px;font-weight:bold;letter-spacing:8px;color:#4a1560;font-family:monospace;'>{$codigoSeguro}</span>
                     </div>
-                    <div style='padding:26px 28px;color:#1f2937;line-height:1.6;'>
-                        <p style='margin:0 0 12px 0;font-size:14.5px;'>Hola <strong>{$nombreSeguro}</strong>,</p>
-                        <p style='margin:0 0 18px 0;font-size:14px;color:#4b5563;'>
-                            Recibimos una solicitud para iniciar sesión en tu cuenta. Usa el siguiente código de verificación para completar tu acceso:
-                        </p>
-                        <div style='background:#f8f5fa;border:1px dashed #721896;border-radius:8px;padding:16px;text-align:center;margin:0 0 18px 0;'>
-                            <span style='font-size:28px;font-weight:bold;letter-spacing:8px;color:#4a1560;font-family:monospace;'>{$codigoSeguro}</span>
-                        </div>
-                        <p style='margin:0 0 8px 0;font-size:13px;color:#6b7280;'>
-                         Este código caduca automáticamente en <strong>5 minutos</strong>.
-                        </p>
-                        <p style='margin:0;font-size:12.5px;color:#9ca3af;'>
-                            Si no intentaste iniciar sesión, ignora este mensaje y te recomendamos cambiar tu contraseña.
-                        </p>
-                    </div>
+                    <p style='margin:0 0 8px 0;font-size:13px;color:#6b7280;'>
+                        Este código caduca automáticamente en <strong>5 minutos</strong>.
+                    </p>
+                    <p style='margin:0;font-size:12.5px;color:#9ca3af;'>
+                        Si no intentaste iniciar sesión, ignora este mensaje y te recomendamos cambiar tu contraseña.
+                    </p>
                 </div>
             </div>
-        ";
-        $mail->AltBody = "Hola {$nombreDestino},\n\nTu código de verificación para SySGES es: {$codigo}\nEste código caduca en 5 minutos.\n\nSi no fuiste tú, ignora este mensaje.";
+        </div>
+    ";
+    $cuerpoTexto = "Hola {$nombreDestino},\n\nTu código de verificación para SySGES es: {$codigo}\nEste código caduca en 5 minutos.\n\nSi no fuiste tú, ignora este mensaje.";
 
-        $mail->send();
-        return ['success' => true];
-    } catch (Exception $e) {
-        return ['success' => false, 'error' => $mail->ErrorInfo ?: $e->getMessage()];
+    $hostActual = $_SERVER['HTTP_HOST'] ?? '';
+    $enProduccion = stripos($hostActual, 'gesmujer.org') !== false;
+
+    $cfgCpanel   = ['modo' => 'smtp', 'host' => 'smtp.gmail.com', 'port' => 465, 'secure' => 'ssl', 'user' => 'Administrador@gesmujer.org', 'pass' => 'nznc jsjr toqn gqis'];
+    $cfgGmail465 = ['modo' => 'smtp', 'host' => 'smtp.gmail.com', 'port' => 465, 'secure' => 'ssl', 'user' => 'Administrador@gesmujer.org', 'pass' => 'nznc jsjr toqn gqis'];
+    $cfgGmail587 = ['modo' => 'smtp', 'host' => 'smtp.gmail.com', 'port' => 587, 'secure' => 'tls', 'user' => 'Administrador@gesmujer.org', 'pass' => 'nznc jsjr toqn gqis'];
+    $cfgMail     = ['modo' => 'mail', 'user' => 'Administrador@gesmujer.org'];
+
+    $intentos = $enProduccion
+        ? [$cfgCpanel, $cfgGmail465, $cfgGmail587, $cfgMail]
+        : [$cfgGmail465, $cfgCpanel, $cfgGmail587, $cfgMail];
+
+    $ultimoError = '';
+    foreach ($intentos as $cfg) {
+        try {
+            $mail = new PHPMailer(true);
+            $mail->CharSet = 'UTF-8';
+            $mail->Timeout = 8;
+
+            if ($cfg['modo'] === 'smtp') {
+                $mail->isSMTP();
+                $mail->Host       = $cfg['host'];
+                $mail->SMTPAuth   = true;
+                $mail->Username   = $cfg['user'];
+                $mail->Password   = $cfg['pass'];
+                $mail->SMTPSecure = $cfg['secure'];
+                $mail->Port       = $cfg['port'];
+                $mail->SMTPOptions = [
+                    'ssl' => [
+                        'verify_peer'       => false,
+                        'verify_peer_name'  => false,
+                        'allow_self_signed' => true,
+                    ],
+                ];
+            } else {
+                $mail->isMail();
+            }
+
+            $mail->setFrom($cfg['user'], 'GESMujer Oaxaca - Seguridad SySGES');
+            $mail->addAddress($emailDestino, $nombreDestino);
+            $mail->isHTML(true);
+            $mail->Subject = 'Código de verificación de acceso - SySGES';
+            $mail->Body    = $cuerpoHtml;
+            $mail->AltBody = $cuerpoTexto;
+
+            $mail->send();
+            return ['success' => true];
+        } catch (Exception $e) {
+            $ultimoError = $mail->ErrorInfo ?: $e->getMessage();
+        }
     }
+
+    error_log('SySGES 2FA Mail Error: ' . $ultimoError);
+    return ['success' => false, 'error' => $ultimoError];
 }
