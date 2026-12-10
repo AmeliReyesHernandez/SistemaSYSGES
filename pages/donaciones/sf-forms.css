@@ -148,3 +148,68 @@ main .btn-outline-secondary:hover {
   border-color: #9ca3af;
   color: #111827;
 }
+
+
+/* ==========================================================================
+   MODO OSCURO ([data-bs-theme="dark"]) PARA FORMULARIOS DE DONACIONES
+   ========================================================================== */
+[data-bs-theme="dark"] body {
+  background-color: #0f172a !important;
+  color: #e2e8f0 !important;
+}
+
+[data-bs-theme="dark"] main .sf-header,
+[data-bs-theme="dark"] main .card-sf {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+[data-bs-theme="dark"] main .card-sf-header,
+[data-bs-theme="dark"] main .card-sf h6.text-purple,
+[data-bs-theme="dark"] main .card-sf .sf-form-section-hdr {
+  background: #263244 !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+[data-bs-theme="dark"] main .card-sf-header i,
+[data-bs-theme="dark"] main .card-sf h6.text-purple i,
+[data-bs-theme="dark"] main .card-sf .sf-form-section-hdr i,
+[data-bs-theme="dark"] main .card-sf .form-label {
+  color: #cbd5e1 !important;
+}
+
+[data-bs-theme="dark"] main .card-sf .form-control,
+[data-bs-theme="dark"] main .card-sf .form-select,
+[data-bs-theme="dark"] main .card-sf .input-group-text {
+  background-color: #0f172a !important;
+  border-color: #475569 !important;
+  color: #f1f5f9 !important;
+}
+
+[data-bs-theme="dark"] main .card-sf .bg-light,
+[data-bs-theme="dark"] main .card-sf .border-purple {
+  background-color: #263244 !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+[data-bs-theme="dark"] main .card-sf .text-dark,
+[data-bs-theme="dark"] main .card-sf .text-purple,
+[data-bs-theme="dark"] main .card-sf .text-primary {
+  color: #f1f5f9 !important;
+}
+
+[data-bs-theme="dark"] main .sf-nav-tabs {
+  border-bottom-color: #334155 !important;
+}
+
+[data-bs-theme="dark"] main .sf-nav-tabs .nav-link {
+  color: #cbd5e1 !important;
+}
+
+[data-bs-theme="dark"] main .sf-nav-tabs .nav-link.active {
+  color: #c084fc !important;
+  border-bottom-color: #c084fc !important;
+}

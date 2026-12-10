@@ -63,30 +63,47 @@ function enviarCorreo($emailDestino, $nombreDestino, $asunto, $mensajeTexto, $ti
         return ['success' => false, 'error' => 'Correo de destino no válido.'];
     }
 
-    try {
-        $mail = new PHPMailer(true);
+    $hostActual = $_SERVER['HTTP_HOST'] ?? '';
+    $enProduccion = stripos($hostActual, 'gesmujer.org') !== false;
 
-        $mail->isSMTP();
-        $mail->Host       = 'smtp.gmail.com';
-        $mail->SMTPAuth   = true;
-        $mail->Username   = 'Administrador@gesmujer.org';
-        $mail->Password   = 'nznc jsjr toqn gqis';
-        $mail->SMTPSecure = 'ssl';
-        $mail->Port       = 465;
-        $mail->CharSet    = 'UTF-8';
+    $cfgCpanel   = ['modo' => 'smtp', 'host' => 'mail.gesmujer.org', 'port' => 465, 'secure' => 'ssl', 'user' => 'soporte@gesmujer.org', 'pass' => 'G3smujer2025'];
+    $cfgGmail465 = ['modo' => 'smtp', 'host' => 'smtp.gmail.com', 'port' => 465, 'secure' => 'ssl', 'user' => 'Administrador@gesmujer.org', 'pass' => 'nznc jsjr toqn gqis'];
+    $cfgGmail587 = ['modo' => 'smtp', 'host' => 'smtp.gmail.com', 'port' => 587, 'secure' => 'tls', 'user' => 'Administrador@gesmujer.org', 'pass' => 'nznc jsjr toqn gqis'];
+    $cfgMail     = ['modo' => 'mail', 'user' => 'soporte@gesmujer.org'];
 
-        // Opciones SSL para entornos locales XAMPP
-        $mail->SMTPOptions = [
-            'ssl' => [
-                'verify_peer'       => false,
-                'verify_peer_name'  => false,
-                'allow_self_signed' => true
-            ]
-        ];
+    $intentos = $enProduccion
+        ? [$cfgCpanel, $cfgGmail465, $cfgGmail587, $cfgMail]
+        : [$cfgGmail465, $cfgCpanel, $cfgGmail587, $cfgMail];
 
-        $mail->setFrom($mail->Username, 'GESMujer Oaxaca');
-        $mail->addAddress($emailDestino, $nombreDestino);
-        $mail->addReplyTo($mail->Username, 'GESMujer Oaxaca');
+    $errorMsg = '';
+    foreach ($intentos as $cfg) {
+        try {
+            $mail = new PHPMailer(true);
+            $mail->CharSet = 'UTF-8';
+            $mail->Timeout = 10;
+
+            if ($cfg['modo'] === 'smtp') {
+                $mail->isSMTP();
+                $mail->Host       = $cfg['host'];
+                $mail->SMTPAuth   = true;
+                $mail->Username   = $cfg['user'];
+                $mail->Password   = $cfg['pass'];
+                $mail->SMTPSecure = $cfg['secure'];
+                $mail->Port       = $cfg['port'];
+                $mail->SMTPOptions = [
+                    'ssl' => [
+                        'verify_peer'       => false,
+                        'verify_peer_name'  => false,
+                        'allow_self_signed' => true
+                    ]
+                ];
+            } else {
+                $mail->isMail();
+            }
+
+            $mail->setFrom($cfg['user'], 'GESMujer Oaxaca');
+            $mail->addAddress($emailDestino, $nombreDestino);
+            $mail->addReplyTo($cfg['user'], 'GESMujer Oaxaca');
 
         // Adjuntar archivo si existe (solo el archivo real del usuario)
         if (!empty($rutaAdjunto) && file_exists($rutaAdjunto)) {
@@ -213,13 +230,22 @@ function enviarCorreo($emailDestino, $nombreDestino, $asunto, $mensajeTexto, $ti
 
         return ['success' => true];
 
-    } catch (Exception $e) {
-        $errorMsg = $mail->ErrorInfo ?: $e->getMessage();
-        if ($conn) {
-            registrarMensajeEnHistorial($conn, $idDonante, $nombreDestino, $emailDestino, $asunto, $mensajeTexto, $tipoMensaje, 'Fallido', $nombreAdjunto);
+        } catch (Exception $e) {
+            $errorMsg = $mail->ErrorInfo ?: $e->getMessage();
         }
-        return ['success' => false, 'error' => $errorMsg];
     }
+
+    if ($conn) {
+        registrarMensajeEnHistorial($conn, $idDonante, $nombreDestino, $emailDestino, $asunto, $mensajeTexto, $tipoMensaje, 'Fallido', $nombreAdjunto);
+    }
+    return ['success' => false, 'error' => $errorMsg];
+}
+
+/**
+ * Alias compatible para llamadas a enviarCorreoInstitucional(...)
+ */
+function enviarCorreoInstitucional($emailDestino, $nombreDestino, $asunto, $mensajeTexto, $tipoMensaje = 'Manual', $idDonante = null, $rutaAdjunto = null, $nombreAdjunto = null, $adjuntosExtra = []) {
+    return enviarCorreo($emailDestino, $nombreDestino, $asunto, $mensajeTexto, $tipoMensaje, $idDonante, $rutaAdjunto, $nombreAdjunto, $adjuntosExtra);
 }
 
 /**

@@ -1044,6 +1044,14 @@ try {
             </span>
           </div>
 
+          <!-- Crédito discreto de desarrollo -->
+          <div class="d-flex justify-content-center mt-2">
+            <div class="sf-dev-credit px-3 py-2 text-center" style="background:#ffffff;border:1px solid #e5e7eb;border-left:3px solid #721896;border-radius:6px;font-size:.76rem;color:#475569;box-shadow:0 1px 2px rgba(0,0,0,.03);">
+              <div class="fw-semibold text-dark">Desarrollado por: <span style="color:#721896;">ARH</span></div>
+              <div class="text-muted" style="font-size:.7rem;">Módulo de Donaciones &bull; SySGES</div>
+            </div>
+          </div>
+
         </div>
 
       </div>

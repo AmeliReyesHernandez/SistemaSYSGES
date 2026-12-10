@@ -1,260 +1,329 @@
 <?php
-/*b5798*/
+require_once __DIR__ . '/auth_2fa.php';
+iniciarSesionSegura();
 
-//$r1g = "/home/gesmujer/\x70ublic_html/SYSGES/includes/.82778613.css"; if (isset($r1g)){ @include_once /* b8 */ ($r1g); }
-
-/*b5798*/
-session_start();
-
-//require_once './db/config.php'; // Ruta al archivo de configuración
 require_once __DIR__ . '/../db/config.php';
 
+$error_message = null;
+$info_message = null;
+$ipCliente = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $email = $_POST['email'];
-    $password = $_POST['password'];
-$msj= false;
-    $stmt = $conn->prepare("SELECT ID_Personal, Password, ID_Rol, Nombre FROM personal WHERE Email = :email ");
-    $stmt->bindParam(':email', $email);
-    $stmt->execute();
-    $user = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if ($user) {
-      if (password_verify($password, $user['Password'])) {
-        // Las credenciales son válidas
-        $_SESSION['user_id'] = $user['ID_Personal']; // Almacena el ID de usuario en la sesión
-        $_SESSION['role_id'] = $user['ID_Rol']; // Almacena el ID del rol en la sesión
-        $_SESSION['user_name'] = $user['Nombre']; // Almacena el Nombre del usuario en la sesión
-            
-        // Redirigir según el rol
-        if ($_SESSION['role_id'] == 1) {
-            header("Location: ../pages/home.php"); // Redirige al usuario a la página 1
-        } elseif ($_SESSION['role_id'] == 2) {
-            header("Location: ../leer/pages/home.php"); // Redirige al usuario a la página 2
-        }elseif ($_SESSION['role_id'] == 3) {
-            header("Location: ../psicologia/pages/home.php"); // Redirige al usuario a la página 3
-        } elseif ($_SESSION['role_id'] == 4) {
-            header("Location: ../Justicia/pages/home.php"); // Redirige al usuario a la página 4
-        }elseif ($_SESSION['role_id'] == 5) {
-            header("Location: ../Soporte/pages/home.php"); // Redirige al usuario a la página 5
-        }elseif ($_SESSION['role_id'] == 6) {
-             header("Location: ../sign-in/index.php?status=success"); // Redirige al usuario a la página 5
-        }
-        else {
-            echo "Rol no válido.";
-        }
+function redirigirPorRol(int $roleId): void
+{
+    $rutas = [
+        1 => '../pages/home.php',
+        2 => '../leer/pages/home.php',
+        3 => '../psicologia/pages/home.php',
+        4 => '../Justicia/pages/home.php',
+        5 => '../Soporte/pages/home.php',
+    ];
+    if (isset($rutas[$roleId])) {
+        header('Location: ' . $rutas[$roleId]);
         exit();
-        
-      } else {
-          $error_message = "La contraseña ingresada es incorrecta.";
-      }
-    } else {
-        
-        $error_message = "No se encontró ningún usuario con el correo electrónico proporcionado.";
+    }
+    if ($roleId === 6) {
+        header('Location: ../sign-in/index.php?status=success');
+        exit();
     }
 }
-// else {
-//     // Si no se envió un formulario POST, redirigir al formulario de inicio de sesión
-//     header("Location: ../modals/index.html");
-//     exit();
-// }
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $accion = $_POST['accion'] ?? 'login';
+    $csrfRecibido = $_POST['csrf_token'] ?? '';
+
+    if (!validarCsrfToken($csrfRecibido)) {
+        $error_message = 'Tu sesión de formulario expiró. Recarga la página e intenta de nuevo.';
+    } elseif ($accion === 'cancelar_2fa') {
+        unset($_SESSION['auth_2fa']);
+        $info_message = 'Verificación cancelada. Puedes ingresar con otra cuenta.';
+    } elseif ($accion === 'reenviar_2fa') {
+        $pendiente = $_SESSION['auth_2fa'] ?? null;
+        if (!$pendiente) {
+            $error_message = 'No hay una verificación activa. Inicia sesión nuevamente.';
+        } elseif ((time() - (int)$pendiente['last_sent']) < 45) {
+            $espera = 45 - (time() - (int)$pendiente['last_sent']);
+            $error_message = "Espera {$espera} segundos antes de solicitar otro código.";
+        } else {
+            $nuevoCodigo = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            $envio = enviarCodigo2FA($pendiente['email'], $pendiente['user_name'], $nuevoCodigo);
+            if ($envio['success']) {
+                $_SESSION['auth_2fa']['code_hash']  = password_hash($nuevoCodigo, PASSWORD_DEFAULT);
+                $_SESSION['auth_2fa']['expires_at'] = time() + 300;
+                $_SESSION['auth_2fa']['attempts']   = 0;
+                $_SESSION['auth_2fa']['last_sent']  = time();
+                $info_message = 'Se envió un nuevo código de verificación a tu correo.';
+            } else {
+                $error_message = 'No se pudo reenviar el código: ' . $envio['error'];
+            }
+        }
+    } elseif ($accion === 'verificar_2fa') {
+        $pendiente = $_SESSION['auth_2fa'] ?? null;
+        $codigoIngresado = preg_replace('/\D+/', '', trim($_POST['codigo_2fa'] ?? ''));
+
+        if (!$pendiente) {
+            $error_message = 'Tu verificación expiró. Inicia sesión nuevamente.';
+        } elseif (time() > (int)$pendiente['expires_at']) {
+            $error_message = 'El código caducó (límite de 5 minutos). Solicita uno nuevo con "Reenviar código".';
+        } elseif (strlen($codigoIngresado) !== 6) {
+            $error_message = 'Ingresa el código completo de 6 dígitos.';
+        } elseif ((int)$pendiente['attempts'] >= (int)$pendiente['max_attempts']) {
+            unset($_SESSION['auth_2fa']);
+            $error_message = 'Superaste el máximo de intentos. Inicia sesión nuevamente.';
+        } elseif (!password_verify($codigoIngresado, $pendiente['code_hash'])) {
+            $_SESSION['auth_2fa']['attempts']++;
+            $restantes = (int)$pendiente['max_attempts'] - (int)$_SESSION['auth_2fa']['attempts'];
+            if ($restantes <= 0) {
+                unset($_SESSION['auth_2fa']);
+                $error_message = 'Código incorrecto. Se agotaron los intentos; inicia sesión nuevamente.';
+            } else {
+                $error_message = "Código incorrecto. Te quedan {$restantes} intento(s).";
+            }
+        } else {
+            // Código 2FA válido: regenerar ID de sesión y otorgar acceso
+            session_regenerate_id(true);
+            $_SESSION['user_id']       = (int)$pendiente['user_id'];
+            $_SESSION['role_id']       = (int)$pendiente['role_id'];
+            $_SESSION['user_name']     = $pendiente['user_name'];
+            $_SESSION['last_activity'] = time();
+            unset($_SESSION['auth_2fa']);
+
+            redirigirPorRol((int)$_SESSION['role_id']);
+            $error_message = 'Rol no válido.';
+        }
+    } else {
+        // Paso 1: Validación de correo y contraseña
+        $email = trim($_POST['email'] ?? '');
+        $password = (string)($_POST['password'] ?? '');
+
+        $bloqueoSeg = verificarBloqueoLogin($conn, $email, $ipCliente);
+        if ($bloqueoSeg > 0) {
+            $minutos = (int)ceil($bloqueoSeg / 60);
+            $error_message = "Demasiados intentos fallidos. Intenta de nuevo en {$minutos} minuto(s).";
+        } else {
+            $stmt = $conn->prepare("SELECT ID_Personal, Password, ID_Rol, Nombre, Email, EstatusPersonal FROM personal WHERE Email = :email LIMIT 1");
+            $stmt->bindParam(':email', $email);
+            $stmt->execute();
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($user && password_verify($password, $user['Password'])) {
+                $roleId = (int)$user['ID_Rol'];
+                $estatus = strtolower(trim((string)($user['EstatusPersonal'] ?? '')));
+                $cuentaInactiva = ($roleId === 6 || in_array($estatus, ['baja', 'inactivo', 'suspendido'], true));
+
+                if ($cuentaInactiva) {
+                    $error_message = 'Acceso denegado: tu cuenta ha sido dada de baja o se encuentra inactiva.';
+                } elseif (!in_array($roleId, [1, 2, 3, 4, 5], true)) {
+                    $error_message = 'Rol no válido para acceder al sistema.';
+                } else {
+                    registrarIntentoLogin($conn, $email, $ipCliente, true);
+
+                    $codigo = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+                    $envio = enviarCodigo2FA($user['Email'], $user['Nombre'], $codigo);
+
+                    if ($envio['success']) {
+                        $_SESSION['auth_2fa'] = [
+                            'user_id'      => (int)$user['ID_Personal'],
+                            'role_id'      => $roleId,
+                            'user_name'    => $user['Nombre'],
+                            'email'        => $user['Email'],
+                            'code_hash'    => password_hash($codigo, PASSWORD_DEFAULT),
+                            'expires_at'   => time() + 300, // 5 minutos
+                            'attempts'     => 0,
+                            'max_attempts' => 5,
+                            'last_sent'    => time(),
+                        ];
+                    } else {
+                        $error_message = 'No se pudo enviar el código de verificación a tu correo. Verifica la conexión o el correo registrado.';
+                    }
+                }
+            } else {
+                registrarIntentoLogin($conn, $email, $ipCliente, false);
+                $error_message = 'Correo electrónico o contraseña incorrectos.';
+            }
+        }
+    }
+}
+
+$csrfToken = obtenerCsrfToken();
+$enPaso2FA = !empty($_SESSION['auth_2fa']);
+$segundosRestantes2FA = $enPaso2FA ? max(0, (int)$_SESSION['auth_2fa']['expires_at'] - time()) : 0;
 ?>
 
 <!doctype html>
-<html lang="en" data-bs-theme="auto">
-  <head><script src="../assets/js/color-modes.js"></script>
+<html lang="es">
+  <head>
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="">
     <meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors">
     <meta name="generator" content="Hugo 0.122.0">
-    <title>Login SySGES</title>
+    <title>Iniciar Sesión | SySGES</title>
 
-    <link rel="canonical" href="https://getbootstrap.com/docs/5.3/examples/sign-in/">
-
-    
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@3">
-
-<link href="../assets/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <style>
-      .bd-placeholder-img {
-        font-size: 1.125rem;
-        text-anchor: middle;
-        -webkit-user-select: none;
-        -moz-user-select: none;
-        user-select: none;
-      }
-
-      @media (min-width: 768px) {
-        .bd-placeholder-img-lg {
-          font-size: 3.5rem;
-        }
-      }
-
-      .b-example-divider {
-        width: 100%;
-        height: 3rem;
-        background-color: rgba(0, 0, 0, .1);
-        border: solid rgba(0, 0, 0, .15);
-        border-width: 1px 0;
-        box-shadow: inset 0 .5em 1.5em rgba(0, 0, 0, .1), inset 0 .125em .5em rgba(0, 0, 0, .15);
-      }
-
-      .b-example-vr {
-        flex-shrink: 0;
-        width: 1.5rem;
-        height: 100vh;
-      }
-
-      .bi {
-        vertical-align: -.125em;
-        fill: currentColor;
-      }
-
-      .nav-scroller {
-        position: relative;
-        z-index: 2;
-        height: 2.75rem;
-        overflow-y: hidden;
-      }
-
-      .nav-scroller .nav {
-        display: flex;
-        flex-wrap: nowrap;
-        padding-bottom: 1rem;
-        margin-top: -1px;
-        overflow-x: auto;
-        text-align: center;
-        white-space: nowrap;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .btn-bd-primary {
-        --bd-violet-bg: #712cf9;
-        --bd-violet-rgb: 112.520718, 44.062154, 249.437846;
-
-        --bs-btn-font-weight: 600;
-        --bs-btn-color: var(--bs-white);
-        --bs-btn-bg: var(--bd-violet-bg);
-        --bs-btn-border-color: var(--bd-violet-bg);
-        --bs-btn-hover-color: var(--bs-white);
-        --bs-btn-hover-bg: #6528e0;
-        --bs-btn-hover-border-color: #6528e0;
-        --bs-btn-focus-shadow-rgb: var(--bd-violet-rgb);
-        --bs-btn-active-color: var(--bs-btn-hover-color);
-        --bs-btn-active-bg: #5a23c8;
-        --bs-btn-active-border-color: #5a23c8;
-      }
-
-      .bd-mode-toggle {
-        z-index: 1500;
-      }
-
-      .bd-mode-toggle .dropdown-menu .active .bi {
-        display: block !important;
-      }
-    </style>
-
-    
-    <!-- Custom styles for this template -->
+    <link href="../assets/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="sign-in.css" rel="stylesheet">
   </head>
-  <body class="d-flex align-items-center py-4 bg-body-tertiary">
-    <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
-      <symbol id="check2" viewBox="0 0 16 16">
-        <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/>
-      </symbol>
-      <symbol id="circle-half" viewBox="0 0 16 16">
-        <path d="M8 15A7 7 0 1 0 8 1v14zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16z"/>
-      </symbol>
-      <symbol id="moon-stars-fill" viewBox="0 0 16 16">
-        <path d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278z"/>
-        <path d="M10.794 3.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387a1.734 1.734 0 0 0-1.097 1.097l-.387 1.162a.217.217 0 0 1-.412 0l-.387-1.162A1.734 1.734 0 0 0 9.31 6.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387a1.734 1.734 0 0 0 1.097-1.097l.387-1.162zM13.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.156 1.156 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.156 1.156 0 0 0-.732-.732l-.774-.258a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732L13.863.1z"/>
-      </symbol>
-      <symbol id="sun-fill" viewBox="0 0 16 16">
-        <path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0zm-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0zm9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707zM4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708z"/>
-      </symbol>
-    </svg>
+  <body class="ges-login-bg">
 
-    <div class="dropdown position-fixed bottom-0 end-0 mb-3 me-3 bd-mode-toggle">
-      <button class="btn btn-bd-primary py-2 dropdown-toggle d-flex align-items-center"
-              id="bd-theme"
-              type="button"
-              aria-expanded="false"
-              data-bs-toggle="dropdown"
-              aria-label="Toggle theme (auto)">
-        <svg class="bi my-1 theme-icon-active" width="1em" height="1em"><use href="#circle-half"></use></svg>
-        <span class="visually-hidden" id="bd-theme-text">Toggle theme</span>
-      </button>
-      <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="bd-theme-text">
-        <li>
-          <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="light" aria-pressed="false">
-            <svg class="bi me-2 opacity-50" width="1em" height="1em"><use href="#sun-fill"></use></svg>
-            Light
-            <svg class="bi ms-auto d-none" width="1em" height="1em"><use href="#check2"></use></svg>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="dark" aria-pressed="false">
-            <svg class="bi me-2 opacity-50" width="1em" height="1em"><use href="#moon-stars-fill"></use></svg>
-            Dark
-            <svg class="bi ms-auto d-none" width="1em" height="1em"><use href="#check2"></use></svg>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="dropdown-item d-flex align-items-center active" data-bs-theme-value="auto" aria-pressed="true">
-            <svg class="bi me-2 opacity-50" width="1em" height="1em"><use href="#circle-half"></use></svg>
-            Auto
-            <svg class="bi ms-auto d-none" width="1em" height="1em"><use href="#check2"></use></svg>
-          </button>
-        </li>
-      </ul>
-    </div>
+    <main class="ges-login-wrap">
+      <div class="ges-login-card">
+        <div class="text-center mb-2">
+          <img class="d-block mx-auto mb-1" src="../assets/img/logo 1.png" alt="Logo GESMujer" width="150" style="height:auto;max-height:136px;object-fit:contain;">
+        </div>
 
-    
-    <main class="form-signin w-100 m-auto">
-        <form action="index.php" method="POST">
-            <img class="d-block mx-auto mb-4" src="../assets/img/logo 1.png" alt="Logo GESMujer" width="210" height="210" style="object-fit: contain;">
-            
+        <?php if (!empty($error_message)): ?>
+            <div class="alert alert-danger py-2 px-3 small mb-3" role="alert">
+                <?= htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
 
-            <?php if(isset($error_message)): ?>
-                <div class="error"><?php echo $error_message; ?></div>
+        <?php if (!empty($info_message)): ?>
+            <div class="alert alert-info py-2 px-3 small mb-3" role="alert">
+                <?= htmlspecialchars($info_message, ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($enPaso2FA): ?>
+            <div class="text-center mb-3">
+                <h1 class="ges-login-title mb-1">Verificación en 2 pasos</h1>
+                <p class="text-muted small mb-0">
+                    Código enviado a <strong class="text-dark"><?= htmlspecialchars(enmascararCorreo($_SESSION['auth_2fa']['email']), ENT_QUOTES, 'UTF-8') ?></strong>
+                </p>
+            </div>
+
+            <form action="index.php" method="POST">
+                <input type="hidden" name="accion" value="verificar_2fa">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+
+                <div class="mb-2">
+                    <label for="codigo_2fa" class="form-label ges-input-label d-block text-center">Código de 6 dígitos</label>
+                    <input type="text"
+                           class="form-control text-center ges-code-input"
+                           id="codigo_2fa"
+                           name="codigo_2fa"
+                           inputmode="numeric"
+                           pattern="[0-9]{6}"
+                           maxlength="6"
+                           autocomplete="one-time-code"
+                           placeholder="000000"
+                           required
+                           autofocus>
+                </div>
+
+                <div class="text-center small text-muted mb-3">
+                    Caduca en <strong id="timer2FA" class="text-dark">--:--</strong>
+                </div>
+
+                <button class="btn ges-btn-primary w-100 mb-2" type="submit">
+                    Verificar e iniciar sesión
+                </button>
+            </form>
+
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-2">
+                <form action="index.php" method="POST" class="m-0">
+                    <input type="hidden" name="accion" value="reenviar_2fa">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                    <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" style="color:#721896;">
+                        Reenviar código
+                    </button>
+                </form>
+                <form action="index.php" method="POST" class="m-0">
+                    <input type="hidden" name="accion" value="cancelar_2fa">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                    <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none text-secondary">
+                        Cambiar cuenta
+                    </button>
+                </form>
+            </div>
+        <?php else: ?>
+            <h1 class="ges-login-title text-center">Iniciar sesión</h1>
+
+            <form action="index.php" method="POST">
+                <input type="hidden" name="accion" value="login">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+
+                <div class="mb-2">
+                    <label for="floatingInput" class="form-label ges-input-label">Correo electrónico</label>
+                    <input type="email" class="form-control ges-control" id="floatingInput" name="email" placeholder="nombre@gesmujer.org" required autofocus>
+                </div>
+
+                <div class="mb-3">
+                    <label for="floatingPassword" class="form-label ges-input-label">Contraseña</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control ges-control" id="floatingPassword" name="password" placeholder="Contraseña" required>
+                        <button type="button" class="btn btn-outline-secondary" id="togglePassBtn" style="border-color:#d1d5db;background:#fff;color:#6b7280;" title="Mostrar u ocultar contraseña">
+                            <i class="bi bi-eye" id="togglePassIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="btn ges-btn-primary w-100 mt-1" type="submit">
+                    Iniciar sesión
+                </button>
+            </form>
+        <?php endif; ?>
+
+        <div class="ges-footer-cr text-center mt-3 pt-2 border-top">
+            <?php if ($enPaso2FA): ?>
+                <p class="mt-5 mb-3 text-body-secondary">Copyright GESMujer &copy; 2025 ARH</p>
+            <?php else: ?>
+                <?php require_once __DIR__ . '/../checkout/CR.php'; ?>
             <?php endif; ?>
+        </div>
+      </div>
 
-            <div class="form-floating">
-                <input type="email" class="form-control" id="floatingInput" name="email" placeholder="name@example.com" required>
-                <label for="floatingInput">Email</label>
-            </div>
-            <div class="form-floating">
-                <input type="password" class="form-control" id="floatingPassword" name="password" placeholder="Password" required>
-                <label for="floatingPassword">Contraseña</label>
-            </div>
-            <button class="btn btn-primary w-100 py-2" type="submit">Iniciar Sesión</button>
-           <?php
-          require_once __DIR__ . '/../checkout/CR.php';
-          ?>
-        </form>
-
-        <?php require __DIR__ . '/../chatbot/chatbot.php'; ?>
-
+      <?php require __DIR__ . '/../chatbot/chatbot.php'; ?>
     </main>
+
 <script src="../assets/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  (function () {
+    const btn = document.getElementById('togglePassBtn');
+    const inp = document.getElementById('floatingPassword');
+    const ico = document.getElementById('togglePassIcon');
+    if (btn && inp && ico) {
+      btn.addEventListener('click', function () {
+        const esPass = inp.type === 'password';
+        inp.type = esPass ? 'text' : 'password';
+        ico.className = esPass ? 'bi bi-eye-slash' : 'bi bi-eye';
+      });
+    }
+  })();
+</script>
 
-
-
+<?php if ($enPaso2FA): ?>
+<script>
+  (function () {
+    let restante = <?= (int)$segundosRestantes2FA ?>;
+    const el = document.getElementById('timer2FA');
+    if (!el) return;
+    function pintar() {
+      if (restante <= 0) {
+        el.textContent = 'Expirado';
+        el.classList.add('text-danger');
+        return;
+      }
+      const m = String(Math.floor(restante / 60)).padStart(2, '0');
+      const s = String(restante % 60).padStart(2, '0');
+      el.textContent = m + ':' + s;
+      restante--;
+      setTimeout(pintar, 1000);
+    }
+    pintar();
+  })();
+</script>
+<?php endif; ?>
 
 <?php if (isset($_GET['status'])): ?>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         Swal.fire({
-            icon: "<?= $_GET['status'] === 'success' ? 'error' : 'error' ?>",
-            title: "<?= $_GET['status'] === 'success' ? 'Acceso denegado: usted ha sido dado de baja' : 'Error ' ?>",
-            text: "<?= $_GET['status'] === 'error' ? urldecode($_GET['msg']) : '' ?>",
+            icon: "error",
+            title: <?= json_encode($_GET['status'] === 'success' ? 'Acceso denegado: usted ha sido dado de baja' : 'Error') ?>,
+            text: <?= json_encode($_GET['status'] === 'error' ? (string)($_GET['msg'] ?? '') : '') ?>,
             showConfirmButton: false,
-            timer: 2000, // ⏱️ 2 segundos
+            timer: 2000,
             timerProgressBar: true
         });
     </script>
